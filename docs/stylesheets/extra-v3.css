@@ -97,3 +97,48 @@
     padding: 18px;
   }
 }
+/* ===== HISTORY ACADEMY STYLE FIX ===== */
+
+/* 헤더 */
+.md-header {
+  background: linear-gradient(115deg, #103778, #174ea6) !important;
+}
+
+/* 상단 탭 */
+.md-tabs {
+  background: #174ea6 !important;
+}
+
+/* 링크 강조 */
+.md-typeset a {
+  transition: color 0.2s ease;
+}
+
+.md-typeset a:hover {
+  color: #4285f4;
+}
+
+/* 제목 */
+.md-typeset h1 {
+  color: #174ea6;
+  font-weight: 800;
+}
+
+/* 카드 */
+.md-typeset .grid.cards > ul > li {
+  border-radius: 14px;
+  border: 1px solid #d6e3f7;
+  transition: all 0.2s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgb(30 80 150 / 12%);
+}
+
+/* 모바일 */
+@media screen and (max-width: 600px) {
+  .md-content {
+    padding: 0 4px;
+  }
+}
