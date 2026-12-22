@@ -44,14 +44,15 @@ markdown_extensions:
 nav:
   - 홈: index.md
 
-  - 웹페이지: 01-webpage.md
-  - GitHub 웹 블로그: 02-github-web-blog.md
-  - Git: 03-git.md
-  - Markdown: 04-markdown.md
-  - MkDocs 설치: 05-mkdocs-setup.md
-  - Git 배포: 06-git-deploy.md
-  - 노트 게시 디자인: 07-note-posting-design.md
-  - Markdown & MkDocs 레퍼런스: 08-markdown_mkdocs_레퍼런스.md
+  - 웹 개발 아카데미:
+      - 웹페이지: 01-webpage.md
+      - GitHub 웹 블로그: 02-github-web-blog.md
+      - Git: 03-git.md
+      - Markdown: 04-markdown.md
+      - MkDocs 설치: 05-mkdocs-setup.md
+      - Git 배포: 06-git-deploy.md
+      - 노트 게시 디자인: 07-note-posting-design.md
+      - Markdown & MkDocs 레퍼런스: 08-markdown_mkdocs_레퍼런스.md
 
   - 공부 공간:
       - 학습실 홈: study.md
