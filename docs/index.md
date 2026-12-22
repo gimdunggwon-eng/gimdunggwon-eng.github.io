@@ -4,7 +4,7 @@
 
 ---
 
-## 🖥️ 나의 공간, bbb
+## 🖥️ 나의 공간
 
 <div class="grid cards">
 <ul>
