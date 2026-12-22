@@ -43,10 +43,7 @@ markdown_extensions:
 
 nav:
   - 홈: index.md
-  - 소개: about.md
-  - 개발 기록:
-      - 개발일지: development.md
-  - HOME: index.md
+
   - 웹페이지: 01-webpage.md
   - GitHub 웹 블로그: 02-github-web-blog.md
   - Git: 03-git.md
@@ -54,6 +51,7 @@ nav:
   - MkDocs 설치: 05-mkdocs-setup.md
   - Git 배포: 06-git-deploy.md
   - 노트 게시 디자인: 07-note-posting-design.md
+  - Markdown & MkDocs 레퍼런스: 08-markdown_mkdocs_레퍼런스.md
 
   - 공부 공간:
       - 학습실 홈: study.md
@@ -62,9 +60,11 @@ nav:
       - 영어: english.md
       - 과학: science.md
       - 수학: math.md
+
   - 프로젝트:
       - 프로젝트 둘러보기: projects.md
       - J.A.R.V.I.S. 개발 기록: projects/jarvis.md
+
   - 역사 아카데미:
       - 연구소 소개: history/index.md
       - 강의실:
