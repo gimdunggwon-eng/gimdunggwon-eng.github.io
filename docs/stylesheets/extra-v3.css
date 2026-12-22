@@ -1,3 +1,10 @@
+
+/* =========================================
+   HISTORY ACADEMY - Custom Styles
+   MkDocs Material
+========================================= */
+
+/* 1. 기본 색상 */
 :root {
   --md-primary-fg-color: #174ea6;
   --md-primary-fg-color--light: #4285f4;
@@ -5,19 +12,23 @@
   --md-accent-fg-color: #4285f4;
 }
 
+/* 2. 헤더 */
 .md-header {
   background: linear-gradient(115deg, #103778, #174ea6);
+  box-shadow: 0 2px 8px rgb(16 55 120 / 15%);
+  color: #fff;
 }
 
+/* 3. 상단 탭 */
 .md-tabs {
-  background: #174ea6;
+  background-color: #174ea6;
   box-shadow: 0 3px 12px rgb(16 55 120 / 16%);
 }
 
 .md-tabs__link {
   font-weight: 600;
-  opacity: 0.86;
-  transition: opacity 0.18s ease, color 0.18s ease;
+  opacity: 0.88;
+  transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .md-tabs__link:hover,
@@ -30,6 +41,7 @@
   box-shadow: inset 0 -2px 0 #fff;
 }
 
+/* 4. 왼쪽 메뉴 */
 .md-nav__link {
   border-radius: 6px;
   transition: color 0.16s ease, background-color 0.16s ease;
@@ -45,16 +57,27 @@
 }
 
 .md-nav--primary .md-nav__title {
-  background: var(--md-primary-fg-color);
+  background-color: var(--md-primary-fg-color);
   color: #fff;
 }
 
-.md-content h1 {
+/* 5. 본문 제목 */
+.md-typeset h1 {
   font-weight: 800;
   letter-spacing: -0.5px;
 }
 
+.md-typeset h2 {
+  font-weight: 700;
+}
+
+.md-typeset h3 {
+  font-weight: 650;
+}
+
+/* 6. 홈 배너 */
 .home-banner {
+  box-sizing: border-box;
   padding: 24px;
   margin: 18px 0 26px;
   border: 1px solid #c8dcff;
@@ -67,24 +90,34 @@
   font-size: 1.15rem;
 }
 
-.grid.cards > ul > li {
-  border: 1px solid #d6e3f7;
-  border-radius: 14px;
-  overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+/* 7. 카드 레이아웃 */
+.md-typeset .grid.cards > ul {
+  display: grid;
+  gap: 16px;
 }
 
-.grid.cards > ul > li:hover {
-  transform: translateY(-4px);
+.md-typeset .grid.cards > ul > li {
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #d6e3f7;
+  border-radius: 14px;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover {
+  transform: translateY(-3px);
   box-shadow: 0 8px 22px rgb(30 80 150 / 12%);
   border-color: #80adf5;
 }
 
-.grid.cards .card {
+.md-typeset .grid.cards .card {
   padding: 18px;
 }
 
-.grid.cards > ul > li > hr {
+.md-typeset .grid.cards > ul > li > hr {
   border-color: #d6e3f7;
 }
 
@@ -92,53 +125,28 @@
   font-size: 1.1rem;
 }
 
-@media (max-width: 600px) {
+/* 8. 이미지 반응형 */
+.md-typeset img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 9. 모바일 */
+@media screen and (max-width: 600px) {
   .home-banner {
     padding: 18px;
   }
-}
-/* ===== HISTORY ACADEMY STYLE FIX ===== */
 
-/* 헤더 */
-.md-header {
-  background: linear-gradient(115deg, #103778, #174ea6) !important;
+  .md-typeset .grid.cards .card {
+    padding: 14px;
+  }
 }
 
-/* 상단 탭 */
-.md-tabs {
-  background: #174ea6 !important;
-}
-
-/* 링크 강조 */
-.md-typeset a {
-  transition: color 0.2s ease;
-}
-
-.md-typeset a:hover {
-  color: #4285f4;
-}
-
-/* 제목 */
-.md-typeset h1 {
-  color: #174ea6;
-  font-weight: 800;
-}
-
-/* 카드 */
-.md-typeset .grid.cards > ul > li {
-  border-radius: 14px;
-  border: 1px solid #d6e3f7;
-  transition: all 0.2s ease;
-}
-
-.md-typeset .grid.cards > ul > li:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 22px rgb(30 80 150 / 12%);
-}
-
-/* 모바일 */
-@media screen and (max-width: 600px) {
-  .md-content {
-    padding: 0 4px;
+/* 10. 모션 최소화 설정 존중 */
+@media (prefers-reduced-motion: reduce) {
+  .md-tabs__link,
+  .md-nav__link,
+  .md-typeset .grid.cards > ul > li {
+    transition: none;
   }
 }
