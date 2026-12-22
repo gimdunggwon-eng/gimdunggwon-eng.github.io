@@ -150,3 +150,36 @@
     transition: none;
   }
 }
+
+/* =========================================
+   WEB DEVELOPMENT ACADEMY
+   오른쪽 목차 영역 스타일
+========================================= */
+
+.web-academy-sidebar {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.web-academy-sidebar__title {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.web-academy-sidebar a {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.3rem;
+  font-size: 0.65rem;
+  color: var(--md-default-fg-color--light);
+  text-decoration: none;
+}
+
+.web-academy-sidebar a:hover {
+  color: var(--md-accent-fg-color);
+  background: var(--md-default-fg-color--lightest);
+}
