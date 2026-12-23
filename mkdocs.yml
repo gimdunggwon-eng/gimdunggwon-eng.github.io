@@ -4,7 +4,6 @@ site_url: https://gimdunggwon-eng.github.io/
 theme:
   name: material
   language: ko
-  custom_dir: overrides
   features:
     - navigation.tabs
     - navigation.sections
