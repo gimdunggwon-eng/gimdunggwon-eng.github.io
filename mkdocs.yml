@@ -7,14 +7,12 @@ theme:
   language: ko
 
   features:
-    - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.indexes
     - search.suggest
     - search.highlight
     - content.code.copy
-  
   favicon: assets/favicon.png
   
   palette:
