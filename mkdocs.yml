@@ -1,5 +1,6 @@
-site_name: Web Blog 만들기
-site_description: Markdown과 MkDocs를 활용한 웹사이트 제작 학습
+site_name: KING DONG GWON | HISTORY ACADEMY
+site_url: https://gimdunggwon-eng.github.io/
+site_description: 역사와 학습을 위한 개인 아카데미
 
 theme:
   name: material
@@ -19,15 +20,15 @@ theme:
       primary: indigo
       accent: blue
       toggle:
-        icon: material/brightness-7
-        name: 다크 모드로 전환
+        icon: material/weather-night
+        name: 어두운 화면으로 전환
 
     - scheme: slate
       primary: indigo
       accent: blue
       toggle:
-        icon: material/brightness-4
-        name: 라이트 모드로 전환
+        icon: material/weather-sunny
+        name: 밝은 화면으로 전환
 
   icon:
     logo: material/school
@@ -53,7 +54,6 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
-
   - pymdownx.emoji
   - pymdownx.tasklist:
       custom_checkbox: true
@@ -65,4 +65,7 @@ extra:
       link: https://github.com/사용자이름
       name: GitHub
 
-copyright: Copyright © 2026 Web Blog 만들기
+extra_css:
+  - stylesheets/extra-v3.css
+
+copyright: Copyright © 2026 KING DONG GWON | HISTORY ACADEMY
