@@ -43,7 +43,7 @@ nav:
   - MkDocs 설치: 05-mkdocs-setup.md
   - Git 배포: 06-git-deploy.md
   - Note 게시와 디자인: 07-note-posting-design.md
-  - Markdown 치트시트: 08-markdown-cheatsheet-yml.md
+  - Markdown 치트시트: 08-markdown_mkdocs_레퍼런스.md
 
 markdown_extensions:
   - admonition
