@@ -34,7 +34,6 @@ theme:
   icon:
     logo: material/school
 
-  favicon: assets/favicon.png
 
 nav:
   - 홈: index.md
