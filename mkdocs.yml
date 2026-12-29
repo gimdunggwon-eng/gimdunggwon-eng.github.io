@@ -1,3 +1,4 @@
+
 site_name: KING DONG GWON | HISTORY ACADEMY
 site_url: https://gimdunggwon-eng.github.io/
 site_description: 역사와 학습을 위한 개인 아카데미
@@ -7,14 +8,14 @@ theme:
   language: ko
 
   features:
+    - navigation.tabs
     - navigation.sections
     - navigation.top
     - navigation.indexes
     - search.suggest
     - search.highlight
     - content.code.copy
-  favicon: assets/favicon.png
-  
+
   palette:
     - scheme: default
       primary: indigo
@@ -37,14 +38,50 @@ theme:
 
 nav:
   - 홈: index.md
-  - Web Page: 01-webpage.md
-  - GitHub: 02-github-web-blog.md
-  - Git: 03-git.md
-  - Markdown: 04-markdown.md
-  - MkDocs 설치: 05-mkdocs-setup.md
-  - Git 배포: 06-git-deploy.md
-  - Note 게시와 디자인: 07-note-posting-design.md
-  - Markdown 치트시트: 08-markdown_mkdocs_레퍼런스.md
+
+  - 역사 아카데미:
+      - 한국사 개관: korean-history.md
+      - 세계사 개관: world-history.md
+
+      - 한국사 시대별:
+          - 고려: history/korean-history/goryeo.md
+          - 조선: history/korean-history/joseon.md
+          - 근대: history/korean-history/modern.md
+          - 현대: history/korean-history/contemporary.md
+
+      - 역사 강의:
+          - 한국사 시험: history/lectures/korean-history-exam.md
+
+      - 역사 보고서: history/reports/index.md
+
+      - 역사 연구 센터:
+          - 역사적 방법: history/research-center/historical-method.md
+          - 역사학사: history/research-center/historiography.md
+          - 사료 분석: history/research-center/source-analysis.md
+
+      - 사회사:
+          - 노동운동: history/social-history/labor-movement.md
+          - 농민운동: history/social-history/peasant-movement.md
+
+      - 한국사 연표: history/timeline/korean-timeline.md
+
+  - 나의 공간:
+      - 공부: study.md
+      - 수학: math.md
+      - 과학: science.md
+      - 영어: english.md
+      - 프로젝트: projects.md
+      - Jarvis: projects/jarvis.md
+
+  - 웹 페이지:
+      - Web Page: 01-webpage.md
+      - GitHub: 02-github-web-blog.md
+      - Git: 03-git.md
+      - Markdown: 04-markdown.md
+      - MkDocs 설치: 05-mkdocs-setup.md
+      - Git 배포: 06-git-deploy.md
+      - Note 게시와 디자인: 07-note-posting-design.md
+      - Markdown 치트시트: 08-markdown_mkdocs_레퍼런스.md
 
 markdown_extensions:
   - admonition
@@ -62,7 +99,7 @@ extra:
   generator: false
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/사용자이름
+      link: https://github.com/gimdunggwon-eng
       name: GitHub
 
 extra_css:
