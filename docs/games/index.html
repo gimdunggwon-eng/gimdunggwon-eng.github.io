@@ -15,6 +15,12 @@
 #hmr-mp-members{padding-left:20px}
 #hmr-mp-chatlog{height:120px;overflow:auto;background:#120f0d;border:1px solid #594936;border-radius:8px;padding:8px;margin:8px 0;white-space:pre-wrap}
 #hmr-mp-status{min-height:22px;color:#f7d28d}
+#hmr-mp-self-status{white-space:pre-wrap;background:#120f0d;border:1px solid #594936;border-radius:8px;padding:10px;margin:8px 0;font-size:13px;line-height:1.7}
+#hmr-mp-battle-state{white-space:pre-wrap;background:#171310;border-radius:8px;padding:10px}
+#hmr-mp-battle .hmr-mp-row button{min-width:0}
+#hmr-mp-battle .hmr-mp-row button:disabled{opacity:.38;cursor:not-allowed}
+#hmr-mp-copy{display:block;width:100%;margin:4px 0 10px}
+.hmr-mp-note{font-size:12px;color:#c8b99f;margin:5px 0}
 </style>
 
 </head><body>
@@ -256,7 +262,7 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
 <div id="hmr-mp-panel" role="dialog" aria-modal="true" aria-labelledby="hmr-mp-title">
  <section id="hmr-mp-card">
   <h2 id="hmr-mp-title">온라인 협동 모드</h2>
-  <p>방장이 방을 만들고 친구들이 코드를 입력해 참가합니다. 최대 4명까지 입장할 수 있습니다.</p>
+  <p>방장이 방을 만들고 친구들이 코드를 입력해 참가합니다. 최대 4명이 기존 RPG의 캐릭터로 함께 전투합니다. 온라인 연결은 GitHub Pages 등 HTTPS 주소에서 실행해 주세요.</p>
   <div class="hmr-mp-row">
    <button id="hmr-mp-create" type="button">방 만들기</button>
    <button id="hmr-mp-close" type="button">닫기</button>
@@ -266,7 +272,7 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
    <button id="hmr-mp-join" type="button">참가</button>
   </div>
   <div id="hmr-mp-room" hidden>
-   <p>방 코드</p><div id="hmr-mp-code"></div>
+   <p>방 코드</p><div id="hmr-mp-code"></div><button id="hmr-mp-copy" type="button">초대 코드 복사</button>
    <div id="hmr-mp-status" aria-live="polite"></div>
    <b>참가자</b><ul id="hmr-mp-members"></ul>
    <div class="hmr-mp-row">
@@ -275,13 +281,15 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
    </div>
    <div id="hmr-mp-battle" hidden style="margin:12px 0;padding:12px;border:1px solid #8b8b8b55;border-radius:12px">
     <b>⚔️ 협동 전투</b>
-    <div id="hmr-mp-battle-state" style="font-size:13px;line-height:1.7;margin:8px 0">방장이 전투를 시작하면 여기에 파티 상태가 표시됩니다.</div>
+    <div id="hmr-mp-self-status">게임이 시작되면 내 캐릭터 상태와 사용 가능한 행동이 표시됩니다.</div>
+    <div id="hmr-mp-battle-state" style="font-size:13px;line-height:1.7;margin:8px 0">방장이 전투를 시작하면 파티 상태가 표시됩니다.</div>
     <div class="hmr-mp-row">
-     <button type="button" data-hmr-action="attack">기본 공격</button>
-     <button type="button" data-hmr-action="special">특수 스킬</button>
-     <button type="button" data-hmr-action="ult">궁극기</button>
-     <button type="button" data-hmr-action="potion">포션</button>
+     <button type="button" data-hmr-action="attack" disabled>기본 공격</button>
+     <button type="button" data-hmr-action="special" disabled>특수 스킬</button>
+     <button type="button" data-hmr-action="ult" disabled>궁극기</button>
+     <button type="button" data-hmr-action="potion" disabled>포션</button>
     </div>
+    <p id="hmr-mp-hint" class="hmr-mp-note">전투가 시작되면 행동 버튼을 눌러 파티 전투에 참여할 수 있습니다.</p>
    </div>
    <b>파티 채팅</b><div id="hmr-mp-chatlog" aria-live="polite"></div>
    <div class="hmr-mp-row">
@@ -2222,10 +2230,23 @@ function showReward(custom) {
 }
 async function pickReward(r) {
   sfx.ui();
-  if (r === "1") { player.atk += 25; log(`🔥 [신성한 파괴검]을 장착했습니다! (현재 공격력: ${player.atk})`, "good"); }
-  else if (r === "2") { player.maxHp += 80; player.hp = player.maxHp; player.def += 15; log(`🛡️ [불멸자의 용비늘 갑옷]을 장착했습니다! HP가 완전히 회복됩니다. (현재 HP: ${player.hp})`, "good"); }
-  else { player.atk += 12; player.def += 10; player.maxHp += 30; player.hp += 30; log(`💍 [고대 영웅의 펜던트]를 장착했습니다! (현재 HP: ${player.hp})`, "good"); }
+  if (mpCoop.enabled && mpCoop.host) {
+    const recipients = [...mpCoop.party.values()].map(m => m.character).filter(Boolean);
+    for (const ch of recipients) {
+      if (r === "1") ch.atk += 25;
+      else if (r === "2") { ch.maxHp += 80; ch.hp = ch.maxHp; ch.def += 15; }
+      else { ch.atk += 12; ch.def += 10; ch.maxHp += 30; ch.hp += 30; }
+    }
+    if (r === "1") log("🔥 [신성한 파괴검]을 파티원 모두가 장착했습니다! (공격력 +25)", "good");
+    else if (r === "2") log("🛡️ [불멸자의 용비늘 갑옷]을 파티원 모두가 장착했습니다! (최대 HP +80 · 방어력 +15 · HP 완전 회복)", "good");
+    else log("💍 [고대 영웅의 펜던트]를 파티원 모두가 장착했습니다! (공격력 +12 · 방어력 +10 · 최대 HP +30)", "good");
+  } else {
+    if (r === "1") { player.atk += 25; log(`🔥 [신성한 파괴검]을 장착했습니다! (현재 공격력: ${player.atk})`, "good"); }
+    else if (r === "2") { player.maxHp += 80; player.hp = player.maxHp; player.def += 15; log(`🛡️ [불멸자의 용비늘 갑옷]을 장착했습니다! HP가 완전히 회복됩니다. (현재 HP: ${player.hp})`, "good"); }
+    else { player.atk += 12; player.def += 10; player.maxHp += 30; player.hp += 30; log(`💍 [고대 영웅의 펜던트]를 장착했습니다! (현재 HP: ${player.hp})`, "good"); }
+  }
   await flush(true);
+  if (mpCoop.enabled && mpCoop.host) mpSyncState();
   rewardDone();
 }
 
@@ -2695,37 +2716,66 @@ async function reviveFx() {
   sparkles("p", ["#5dff8a", "#fff"], 900); sfx.level();
   setControls(); await wait(800);
 }
-let mpCoop = { enabled:false, host:false, party:new Map(), localId:null, activeId:null, resolving:false, broadcast:null, roomCode:"" };
+let mpCoop = { enabled:false, host:false, party:new Map(), localId:null, activeId:null, resolving:false, broadcast:null, roomCode:"", snapshot:null };
+function mpRenderHostPanel(state) {
+  if (!mpCoop.enabled || !mpCoop.host) return;
+  const me = mpCoop.party.get(mpCoop.localId);
+  const self = document.getElementById("hmr-mp-self-status"), hint = document.getElementById("hmr-mp-hint");
+  const buttons = [...document.querySelectorAll("#hmr-mp-battle [data-hmr-action]")];
+  if (!me || !me.character) { if(self) self.textContent="내 캐릭터 정보를 준비하고 있습니다."; buttons.forEach(b=>b.disabled=true); return; }
+  const ch=me.character, r=ch.resource?ch.resource():null, names=ch.names?ch.names():{};
+  if(self) self.textContent=`내 캐릭터: ${me.name} · ${ch.kind}\nHP ${ch.hp}/${ch.maxHp} · ${r?r.label+" "+r.v+"/"+r.max:"자원 없음"}\n공격 ${ch.atk} · 방어 ${ch.def} · 포션 ${me.potions}개 · Lv.${ch.level}\n${ch.alive?"전투 가능":"전투 불능"}`;
+  const lock=!!state?.busy || !!mpCoop.resolving || !!busy || !monster?.alive || !ch.alive;
+  const labels={attack:"기본 공격",special:names.sp||"특수 스킬",ult:names.ul||"궁극기",potion:`포션 (${me.potions}개)`};
+  buttons.forEach(b=>{const k=b.getAttribute("data-hmr-action");b.textContent=labels[k]||b.textContent;b.disabled=lock||(k==="special"&&!ch.canSpecial())||(k==="ult"&&!ch.canUltimate())||(k==="potion"&&me.potions<=0);});
+  if(hint) hint.textContent=lock?"전투가 진행 중이거나 행동할 수 없는 상태입니다.":"방장도 협동 전투 버튼으로 직접 행동할 수 있습니다.";
+}
 function mpSyncState() {
   if (!mpCoop.enabled || !mpCoop.host) return;
-  const party = [...mpCoop.party.entries()].map(([id,m]) => ({
-    id, name:m.name, job:m.character?.kind || m.job, hp:m.character?.hp ?? 0,
-    maxHp:m.character?.maxHp ?? 0, alive:!!m.character?.alive, potions:m.potions ?? 0,
-    atk:m.character?.atk ?? 0, def:m.character?.def ?? 0
-  }));
+  const party = [...mpCoop.party.entries()].map(([id,m]) => {
+    const ch = m.character, r = ch && ch.resource ? ch.resource() : null, n = ch && ch.names ? ch.names() : {};
+    return {
+      id, name:m.name, job:ch?.kind || m.job, hp:ch?.hp ?? 0,
+      maxHp:ch?.maxHp ?? 0, alive:!!ch?.alive, potions:m.potions ?? 0,
+      atk:ch?.atk ?? 0, def:ch?.def ?? 0, exp:ch?.exp ?? 0, level:ch?.level ?? 1,
+      resource:r?{label:r.label,value:r.v,max:r.max}:null,
+      canSpecial:!!(ch && ch.canSpecial && ch.canSpecial()),
+      canUltimate:!!(ch && ch.canUltimate && ch.canUltimate()),
+      skills:{attack:"기본 공격",special:n.sp || "특수 스킬",ult:n.ul || "궁극기"}
+    };
+  });
   const recentLog = [...document.querySelectorAll("#log p")].slice(-5).map(n=>n.textContent).filter(Boolean);
-  const state = {type:"coop-state", stage:turn, defeated, monster:monster?{name:monster.name,hp:monster.hp,maxHp:monster.maxHp,alive:monster.alive}:null, party, activeId:mpCoop.activeId, recentLog};
+  const state = {
+    type:"coop-state", stage:Math.min(turn || 1,TOTAL), defeated:typeof defeated==="number"?defeated:0,
+    monster:monster?{name:monster.name,hp:monster.hp,maxHp:monster.maxHp,alive:monster.alive,sprite:monster.sprite,boss:!!monster.boss}:null,
+    party, activeId:mpCoop.activeId, recentLog, busy:!!busy || !!mpCoop.resolving,
+    sharedGold:typeof gold==="number"?gold:0, partyGold:mpCoop.partyGold||0
+  };
+  mpCoop.snapshot=state;
   if (mpCoop.broadcast) mpCoop.broadcast(state);
   const el=document.getElementById("hmr-mp-battle-state");
   if(el) el.textContent = mpStateText(state);
+  mpRenderHostPanel(state);
 }
 function mpStateText(state) {
   const lines = [`전투 ${state.stage || 1}/${TOTAL} · 처치 ${state.defeated || 0}/${TOTAL}`];
-  if(state.monster) lines.push(`보스: ${state.monster.name} · HP ${state.monster.hp}/${state.monster.maxHp}`);
-  (state.party||[]).forEach(p=>lines.push(`${p.name} (${p.job}) · HP ${p.hp}/${p.maxHp} · 포션 ${p.potions}${p.alive?"":" · 전투 불능"}`));
+  if(state.monster) lines.push(`${state.monster.alive?"보스":"전투 종료"}: ${state.monster.name} · HP ${state.monster.hp}/${state.monster.maxHp}`);
+  (state.party||[]).forEach(p=>lines.push(`${p.name} (${p.job}) · HP ${p.hp}/${p.maxHp} · 포션 ${p.potions}${p.alive?"":" · 전투 불능"}${p.id===state.activeId?" · 행동 중":""}`));
   if(state.recentLog?.length) lines.push("", "최근 전투 기록", ...state.recentLog);
   return lines.join("\n");
 }
 async function multiplayerAct(kind, actorId) {
-  if (!mpCoop.enabled || !mpCoop.host || mpCoop.resolving || busy || !monster || !monster.alive) return;
+  if (!mpCoop.enabled || !mpCoop.host) return;
+  if (mpCoop.resolving || busy || !monster || !monster.alive) { mpSyncState(); return; }
   const member = mpCoop.party.get(actorId);
-  if (!member || !member.character || !member.character.alive) return;
-  const originalPlayer = player, originalPotions = potions;
-  if ((kind === "special" && !member.character.canSpecial()) || (kind === "ult" && !member.character.canUltimate()) || (kind === "potion" && member.potions <= 0)) return;
+  if (!member || !member.character || !member.character.alive) { mpSyncState(); return; }
+  const originalPlayer = player, originalPotions = potions, originalViewP = {...view.p};
+  if ((kind === "special" && !member.character.canSpecial()) || (kind === "ult" && !member.character.canUltimate()) || (kind === "potion" && member.potions <= 0)) { mpSyncState(); return; }
   mpCoop.resolving = true; mpCoop.activeId = actorId;
   player = member.character; potions = member.potions;
+  view.p = {hp:player.hp,maxHp:player.maxHp};
   F.p.flash.innerHTML = ART[player.key]();
-  sfx.unlock(); busy = true; setControls(); setPill("me");
+  sfx.unlock(); busy = true; setControls(); setPill("me"); mpSyncState();
   try {
     const clashed = await playerTurn(kind);
     member.potions = potions;
@@ -2742,14 +2792,18 @@ async function multiplayerAct(kind, actorId) {
     }
   } catch (err) {
     console.error("협동 전투 처리 오류", err);
+    log("⚠️ 협동 전투 처리 중 오류가 발생했습니다. 다시 행동을 선택해 주세요.", "bad");
     busy = false;
   } finally {
     member.potions = potions;
     player = originalPlayer;
     potions = originalPotions;
+    view.p = originalViewP;
     F.p.flash.innerHTML = ART[player.key]();
     mpCoop.resolving = false;
-    if (monster && monster.alive) { busy = false; setControls(); }
+    busy = false;
+    updatePlates();
+    setControls();
     mpSyncState();
   }
 }
@@ -2978,26 +3032,30 @@ document.addEventListener("keydown", (e) => {
 });
 ["attack", "special", "ult", "potion"].forEach((k) => { $("#i-" + k).innerHTML = ICON[k]; });
 
-/* ---------- 온라인 파티 연결 (독립 모듈; 기존 싱글플레이 로직은 그대로 유지) ---------- */
+/* ---------- 온라인 협동 연결 ---------- */
 function initHmrMultiplayer(){
  "use strict";
  const $ = id => document.getElementById(id);
  const panel=$("hmr-mp-panel"), entry=$("hmr-mp-entry"), roomBox=$("hmr-mp-room");
  if(!panel||!entry) return;
  let peer=null, hostConn=null, isHost=false, roomCode="", ready=false, members=new Map(), conns=new Set();
- let myId="p-"+Math.random().toString(36).slice(2,8), started=false;
- const setStatus=t=>$("hmr-mp-status").textContent=t;
+ let myId="p-"+Math.random().toString(36).slice(2,8), started=false, pendingAction=false, latestState=null;
+ const setStatus=t=>{$("hmr-mp-status").textContent=t;};
  const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
  const selected=()=>({
    name:(document.getElementById("name")?.value||"플레이어").trim().slice(0,18)||"플레이어",
    job:document.querySelector('input[name="job"]:checked')?.value||"warrior",
    gear:document.querySelector('input[name="sgear"]:checked')?.value||"1"
  });
+ const selfId=()=>isHost?myId:(peer?.id||"");
  const addChat=(name,msg)=>{
    const box=$("hmr-mp-chatlog"),line=document.createElement("div");
    line.textContent=name+": "+msg;box.appendChild(line);box.scrollTop=box.scrollHeight;
  };
- function sendHost(data){if(isHost){conns.forEach(c=>{if(c.open)c.send(data);});}else if(hostConn&&hostConn.open)hostConn.send(data);}
+ function sendHost(data){
+   if(isHost){conns.forEach(c=>{if(c.open)c.send(data);});}
+   else if(hostConn&&hostConn.open)hostConn.send(data);
+ }
  function renderMembers(){
    const ul=$("hmr-mp-members");ul.replaceChildren();
    [...members.values()].forEach(m=>{const li=document.createElement("li");li.textContent=(m.name||m.id)+" · "+(m.job||"직업 미선택")+(m.ready?" · 준비 완료":" · 준비 중")+(m.host?" · 방장":"");ul.appendChild(li);});
@@ -3008,30 +3066,57 @@ function initHmrMultiplayer(){
    conns.forEach(c=>{if(c.open)c.send({type:"roster",roster});});
    renderMembers();
  }
+ function updateBattlePanel(state){
+   if(state) latestState=state;
+   const shown=latestState, me=(shown?.party||[]).find(p=>p.id===selfId());
+   const self=$("hmr-mp-self-status"), hint=$("hmr-mp-hint");
+   const buttons=[...document.querySelectorAll("#hmr-mp-battle [data-hmr-action]")];
+   if(!shown||!me){
+     self.textContent="내 캐릭터 정보를 기다리는 중입니다. 방장이 게임을 시작하면 상태가 표시됩니다.";
+     hint.textContent="게임이 시작된 뒤 행동 버튼이 활성화됩니다.";
+     buttons.forEach(b=>b.disabled=true);return;
+   }
+   const res=me.resource?`${me.resource.label} ${me.resource.value}/${me.resource.max}`:"자원 정보 없음";
+   self.textContent=`내 캐릭터: ${me.name} · ${me.job}\nHP ${me.hp}/${me.maxHp} · ${res}\n공격 ${me.atk} · 방어 ${me.def} · 포션 ${me.potions}개 · Lv.${me.level}\n${me.alive?"전투 가능":"전투 불능 — 다른 파티원의 행동을 기다려 주세요."}`;
+   const lock=!!shown.busy||pendingAction||!shown.monster?.alive||!me.alive||!started;
+   const labels={attack:me.skills?.attack||"기본 공격",special:me.skills?.special||"특수 스킬",ult:me.skills?.ult||"궁극기",potion:`포션 (${me.potions}개)`};
+   buttons.forEach(b=>{
+     const kind=b.getAttribute("data-hmr-action");
+     b.textContent=labels[kind]||b.textContent;
+     b.disabled=lock||(kind==="special"&&!me.canSpecial)||(kind==="ult"&&!me.canUltimate)||(kind==="potion"&&me.potions<=0);
+   });
+   if(pendingAction) hint.textContent="행동을 전달했습니다. 방장의 전투 처리가 끝나면 다음 행동을 선택할 수 있습니다.";
+   else if(shown.busy) hint.textContent="전투가 진행 중입니다. 적의 행동이 끝날 때까지 잠시 기다려 주세요.";
+   else if(!shown.monster?.alive) hint.textContent="전투가 끝났습니다. 방장이 다음 전투를 시작하거나 보상을 선택합니다.";
+   else if(!me.alive) hint.textContent="현재 캐릭터가 전투 불능입니다. 살아 있는 파티원이 전투를 이어갑니다.";
+   else hint.textContent="행동을 선택하면 내 캐릭터가 행동하고, 보스가 반격합니다.";
+ }
+ function showBattle(state){
+   $("hmr-mp-battle").hidden=false;
+   $("hmr-mp-ready").hidden=true;$("hmr-mp-start").hidden=true;
+   $("hmr-mp-battle-state").textContent=state?mpStateText(state):"방장이 협동 전투를 시작하고 있습니다.";
+   if(state) pendingAction=false;
+   updateBattlePanel(state||latestState);
+   setStatus("협동 전투에 참가했습니다. 내 캐릭터의 행동 버튼으로 전투하세요.");
+ }
  function closeNetwork(){
    try{conns.forEach(c=>c.close());}catch(e){}
    try{hostConn&&hostConn.close();}catch(e){}
    try{peer&&peer.destroy();}catch(e){}
-   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;
-   mpCoop.enabled=false;mpCoop.party.clear();mpCoop.broadcast=null;
+   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;pendingAction=false;latestState=null;
+   mpCoop.enabled=false;mpCoop.party.clear();mpCoop.broadcast=null;mpCoop.host=false;mpCoop.localId=null;mpCoop.activeId=null;mpCoop.snapshot=null;mpCoop.roomCode="";mpCoop.partyGold=0;
    roomBox.hidden=true;$("hmr-mp-battle").hidden=true;
+   $("hmr-mp-ready").hidden=false;$("hmr-mp-start").hidden=false;
+   panel.classList.remove("open");
  }
  function enterRoom(){
    roomBox.hidden=false;panel.classList.add("open");
+   $("hmr-mp-ready").hidden=false;$("hmr-mp-start").hidden=false;
    $("hmr-mp-ready").textContent="준비 완료";$("hmr-mp-chatlog").replaceChildren();
- }
- function makePeer(id){
-   if(!window.Peer){setStatus("온라인 연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return null;}
-   return new window.Peer(id,{debug:0});
- }
- function showBattle(state){
-   $("hmr-mp-battle").hidden=false;
-   $("hmr-mp-battle-state").textContent=state?mpStateText(state):"방장이 협동 전투를 준비하고 있습니다.";
-   $("hmr-mp-start").disabled=true;$("hmr-mp-ready").disabled=true;
-   setStatus("협동 전투 진행 중 · 행동 버튼으로 차례에 참여하세요.");
  }
  function buildHostParty(){
    mpCoop.party.clear();
+   mpCoop.partyGold=0;
    mpCoop.party.set(myId,{id:myId,name:player.name,job:player.key,character:player,potions:potions});
    const classes={warrior:Warrior,wizard:Wizard,healer:Healer,darkwizard:DarkWizard,gunner:Gunner,archmage:Archmage,yeon:Yeon,hero:Hero};
    for(const m of members.values()){
@@ -3042,86 +3127,128 @@ function initHmrMultiplayer(){
      else {ch.atk+=4;ch.def+=3;}
      mpCoop.party.set(m.id,{id:m.id,name:m.name,job:m.job,character:ch,potions:7});
    }
-   mpCoop.enabled=true;mpCoop.host=true;mpCoop.localId=myId;mpCoop.activeId=myId;mpCoop.broadcast=sendHost;
+   mpCoop.enabled=true;mpCoop.host=true;mpCoop.localId=myId;mpCoop.activeId=myId;mpCoop.roomCode=roomCode;mpCoop.broadcast=sendHost;
+ }
+ function makePeer(id){
+   if(!window.Peer){setStatus("온라인 연결 라이브러리를 불러오지 못했습니다. 인터넷 연결 또는 CDN 차단 여부를 확인해 주세요.");return null;}
+   try{return id?new window.Peer(id,{debug:0}):new window.Peer({debug:0});}
+   catch(err){setStatus("연결 객체 생성 실패: "+(err?.message||"오류"));return null;}
+ }
+ function clearFailedPeer(){try{peer&&peer.destroy();}catch(e){}peer=null;hostConn=null;}
+ function applyRoster(roster){
+   members.clear();(Array.isArray(roster)?roster:[]).forEach(m=>{if(m&&m.id)members.set(m.id,m);});renderMembers();
  }
  function handleHostMessage(conn,data){
    if(!data||typeof data!=="object")return;
    if(data.type==="hello"){
-     if(members.size>=4){conn.send({type:"full"});conn.close();return;}
-     members.set(conn.peer,{id:conn.peer,name:String(data.name||"플레이어").slice(0,18),job:String(data.job||"warrior"),gear:String(data.gear||"1"),ready:false,host:false});
+     if(started){conn.send({type:"started"});return;}
+     if(!members.has(conn.peer)&&members.size>=4){conn.send({type:"full"});conn.close();return;}
+     const validJobs=["warrior","wizard","healer","darkwizard","gunner","archmage","yeon","hero"];
+     const job=validJobs.includes(data.job)?data.job:"warrior";
+     const gear=["1","2","3"].includes(String(data.gear))?String(data.gear):"1";
+     members.set(conn.peer,{id:conn.peer,name:String(data.name||"플레이어").replace(/[<>]/g,"").slice(0,18),job,gear,ready:false,host:false});
      broadcastRoster();
    }else if(data.type==="ready"){
-     const m=members.get(conn.peer);if(m){m.ready=!!data.ready;broadcastRoster();}
+     const m=members.get(conn.peer);if(m&&!started){
+       const validJobs=["warrior","wizard","healer","darkwizard","gunner","archmage","yeon","hero"];
+       if(validJobs.includes(data.job))m.job=data.job;
+       if(["1","2","3"].includes(String(data.gear)))m.gear=String(data.gear);
+       if(typeof data.name==="string")m.name=data.name.replace(/[<>]/g,"").slice(0,18)||m.name;
+       m.ready=!!data.ready;broadcastRoster();
+     }
    }else if(data.type==="chat"){
      const m=members.get(conn.peer);if(!m)return;
      const msg=String(data.message||"").slice(0,160);addChat(m.name,msg);
-     sendHost({type:"chat",name:m.name,message:msg});
+     conns.forEach(c=>{if(c!==conn&&c.open)c.send({type:"chat",name:m.name,message:msg});});
    }else if(data.type==="action"){
      if(started&&["attack","special","ult","potion"].includes(data.kind))multiplayerAct(data.kind,conn.peer);
    }
  }
  function handleGuestMessage(data){
    if(!data||typeof data!=="object")return;
-   if(data.type==="full"){setStatus("방이 가득 찼습니다.");closeNetwork();return;}
-   if(data.type==="roster"){
-     members.clear();(data.roster||[]).forEach(m=>members.set(m.id,m));renderMembers();
-   }else if(data.type==="chat")addChat(data.name,data.message);
+   if(data.type==="full"){setStatus("방이 가득 찼습니다. 다른 방을 이용해 주세요.");clearFailedPeer();return;}
+   if(data.type==="started"){setStatus("이미 게임이 시작된 방입니다. 다음 방을 만들어 주세요.");clearFailedPeer();return;}
+   if(data.type==="roster")applyRoster(data.roster);
+   else if(data.type==="chat")addChat(data.name,data.message);
    else if(data.type==="start"){
-     mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;showBattle(null);
-   }else if(data.type==="coop-state")showBattle(data);
+     started=true;mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;showBattle(null);
+   }else if(data.type==="coop-state"){
+     started=true;mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;
+     $("hmr-mp-battle-state").textContent=mpStateText(data);pendingAction=false;showBattle(data);
+   }
  }
- entry.addEventListener("click",()=>panel.classList.add("open"));
+ entry.addEventListener("click",()=>{panel.classList.add("open");if(isHost)mpRenderHostPanel(mpCoop.snapshot);else updateBattlePanel(latestState);});
  $("hmr-mp-close").addEventListener("click",()=>panel.classList.remove("open"));
+ $("hmr-mp-copy").addEventListener("click",async()=>{
+   if(!roomCode)return;
+   try{await navigator.clipboard.writeText(roomCode);setStatus("초대 코드 "+roomCode+"를 복사했습니다.");}
+   catch(e){setStatus("초대 코드: "+roomCode+" — 코드를 직접 복사해 주세요.");}
+ });
  $("hmr-mp-create").addEventListener("click",()=>{
    if(peer)return;
    const me=selected();roomCode=code();isHost=true;peer=makePeer("hmr-"+roomCode.toLowerCase());if(!peer)return;
+   setStatus("방을 만드는 중입니다...");
    peer.on("open",()=>{
      members.set(myId,{id:myId,name:me.name,job:me.job,gear:me.gear,ready:false,host:true});
-     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 친구에게 코드를 알려주세요.");renderMembers();
+     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 코드를 친구에게 전달하고 모두 준비를 눌러 주세요.");renderMembers();
    });
    peer.on("connection",conn=>{
      conns.add(conn);conn.on("data",data=>handleHostMessage(conn,data));
-     conn.on("close",()=>{members.delete(conn.peer);conns.delete(conn);broadcastRoster();});
+     conn.on("close",()=>{members.delete(conn.peer);mpCoop.party.delete(conn.peer);conns.delete(conn);broadcastRoster();mpSyncState();});
+     conn.on("error",e=>setStatus("참가자 연결 오류: "+(e?.type||"unknown")));
    });
-   peer.on("error",e=>setStatus("온라인 연결 오류: "+(e.type||"unknown")));
+   peer.on("error",e=>{
+     const msg=e?.type==="unavailable-id"?"방 코드가 이미 사용 중입니다. 다시 방 만들기를 눌러 주세요.":"온라인 연결 오류: "+(e?.type||e?.message||"unknown");
+     setStatus(msg);if(e?.type==="unavailable-id"||e?.type==="server-error")clearFailedPeer();
+   });
+   peer.on("disconnected",()=>setStatus("중계 서버 연결이 끊어졌습니다. 새로고침 후 다시 시도해 주세요."));
  });
+ $("hmr-mp-join-code").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
  $("hmr-mp-join").addEventListener("click",()=>{
    if(peer)return;
    roomCode=$("hmr-mp-join-code").value.trim().toUpperCase();
    if(!/^[A-Z0-9]{6}$/.test(roomCode)){setStatus("초대 코드 6자리를 입력해 주세요.");return;}
    const me=selected();peer=makePeer();if(!peer)return;
+   setStatus("방에 접속하는 중입니다...");
    peer.on("open",()=>{
-     hostConn=peer.connect("hmr-"+roomCode.toLowerCase(),{reliable:true});
+     hostConn=peer.connect("hmr-"+roomCode.toLowerCase(),{reliable:true,serialization:"json"});
      hostConn.on("open",()=>{
-       enterRoom();setStatus("방에 연결되었습니다.");
+       enterRoom();setStatus("방에 연결되었습니다. 참가자 목록을 확인하고 준비 완료를 눌러 주세요.");
        hostConn.send({type:"hello",name:me.name,job:me.job,gear:me.gear});
      });
      hostConn.on("data",handleGuestMessage);
-     hostConn.on("close",()=>setStatus("방장과 연결이 끊어졌습니다."));
+     hostConn.on("close",()=>{setStatus("방장과 연결이 끊어졌습니다.");clearFailedPeer();});
+     hostConn.on("error",e=>{setStatus("방 연결 오류: "+(e?.type||"unknown"));clearFailedPeer();});
    });
-   peer.on("error",e=>setStatus("참가 실패: 방 코드 또는 연결 상태를 확인해 주세요."));
+   peer.on("error",e=>{setStatus("참가 실패: 초대 코드 또는 인터넷 연결을 확인해 주세요. ("+(e?.type||"오류")+")");clearFailedPeer();});
+   peer.on("disconnected",()=>setStatus("중계 서버 연결이 끊어졌습니다. 다시 접속해 주세요."));
  });
  $("hmr-mp-ready").addEventListener("click",()=>{
    ready=!ready;$("hmr-mp-ready").textContent=ready?"준비 취소":"준비 완료";
-   if(isHost){const m=members.get(myId);if(m){m.ready=ready;broadcastRoster();}}
-   else sendHost({type:"ready",ready});
+   const me=selected();
+   if(isHost){const m=members.get(myId);if(m){Object.assign(m,me,{ready});broadcastRoster();}}
+   else sendHost({type:"ready",ready,...me});
  });
  $("hmr-mp-start").addEventListener("click",async()=>{
-   if(!isHost||started)return;started=true;
+   if(!isHost||started||members.size<2||![...members.values()].every(m=>m.ready))return;
+   started=true;$("hmr-mp-start").disabled=true;
    try{
      await newGame();buildHostParty();showBattle(null);sendHost({type:"start"});mpSyncState();
-     setStatus("협동 전투 시작 · 방장은 기존 전투 화면에서, 참가자는 이 패널에서 행동하세요.");
-   }catch(err){started=false;setStatus("게임 시작 실패: "+(err?.message||"오류"));}
+     setStatus("협동 전투가 시작되었습니다. 방장과 참가자 모두 행동 버튼을 사용할 수 있습니다.");
+   }catch(err){started=false;$("hmr-mp-start").disabled=false;setStatus("게임 시작 실패: "+(err?.message||"오류"));}
  });
- $("hmr-mp-battle").addEventListener("click",e=>{
-   const btn=e.target.closest("[data-hmr-action]");if(!btn||isHost)return;
-   sendHost({type:"action",kind:btn.getAttribute("data-hmr-action")});
-   setStatus("행동을 보냈습니다: "+btn.textContent);
+ $("hmr-mp-battle").addEventListener("click",async e=>{
+   const btn=e.target.closest("[data-hmr-action]");if(!btn||btn.disabled||!started||pendingAction)return;
+   const kind=btn.getAttribute("data-hmr-action");
+   if(isHost){await multiplayerAct(kind,myId);}
+   else if(hostConn&&hostConn.open){pendingAction=true;updateBattlePanel();sendHost({type:"action",kind});updateBattlePanel();}
+   else setStatus("방장 연결이 끊어졌습니다. 새로 접속해 주세요.");
  });
  $("hmr-mp-send").addEventListener("click",()=>{
    const input=$("hmr-mp-chat"),msg=input.value.trim();if(!msg)return;input.value="";
-   const name=selected().name;addChat(name,msg);
-   if(isHost)sendHost({type:"chat",name,message:msg});else sendHost({type:"chat",message:msg});
+   const name=selected().name;
+   if(isHost){addChat(name,msg);sendHost({type:"chat",name,message:msg});}
+   else {addChat(name,msg);sendHost({type:"chat",message:msg});}
  });
  $("hmr-mp-chat").addEventListener("keydown",e=>{if(e.key==="Enter")$("hmr-mp-send").click();});
  window.addEventListener("beforeunload",closeNetwork);
