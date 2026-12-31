@@ -1,4 +1,23 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<style id="hmr-mp-style">
+#hmr-mp-entry{display:block;margin:12px auto 0;width:min(100%,520px);padding:13px 18px;border:1px solid #8b6b3e;border-radius:12px;background:#211b17;color:#ffe4ad;font:700 15px inherit;cursor:pointer}
+#hmr-mp-panel{position:fixed;inset:0;z-index:99999;background:rgba(12,10,9,.88);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#hmr-mp-panel.open{display:flex}
+#hmr-mp-card{width:min(100%,520px);max-height:90vh;overflow:auto;background:#211d1a;color:#f7ead5;border:1px solid #9b784a;border-radius:16px;padding:20px;box-shadow:0 20px 80px #0009;font:14px/1.5 system-ui,sans-serif}
+#hmr-mp-card h2{margin:0 0 8px;font-size:22px}
+#hmr-mp-card p{color:#d0c1aa}
+#hmr-mp-card input{box-sizing:border-box;width:100%;padding:11px;border-radius:8px;border:1px solid #88745b;background:#120f0d;color:#fff;font-size:16px}
+#hmr-mp-card button{padding:10px 13px;border-radius:8px;border:1px solid #9b784a;background:#493522;color:#ffe7c1;font-weight:700;cursor:pointer}
+#hmr-mp-card button:disabled{opacity:.45;cursor:not-allowed}
+.hmr-mp-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hmr-mp-row>*{flex:1}
+#hmr-mp-code{font-size:26px;letter-spacing:5px;text-align:center;font-weight:800;color:#ffdb8a;padding:12px}
+#hmr-mp-members{padding-left:20px}
+#hmr-mp-chatlog{height:120px;overflow:auto;background:#120f0d;border:1px solid #594936;border-radius:8px;padding:8px;margin:8px 0;white-space:pre-wrap}
+#hmr-mp-status{min-height:22px;color:#f7d28d}
+</style>
+
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <filter id="shade" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
  <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="b"/>
@@ -233,37 +252,46 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
 
 </style>
 
-<style id="multiplayer-addition-style">
-/* ---------- 온라인 협동 레이드 추가 화면 ---------- */
-#screen-multiplayer .mp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#screen-multiplayer .mp-actions .btn{width:100%;padding:12px 10px;font-size:14px}
-#screen-multiplayer .mp-inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#screen-multiplayer .mp-inline code{display:block;max-width:100%;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;color:var(--ember);font-size:13px}
-#screen-multiplayer .mp-status{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-#screen-multiplayer .mp-party{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}
-#screen-multiplayer .mp-member{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:5px}
-#screen-multiplayer .mp-member.current{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
-#screen-multiplayer .mp-member.down{opacity:.55;border-color:var(--blood)}
-#screen-multiplayer .mp-member b{overflow-wrap:anywhere}
-#screen-multiplayer .mp-member small{color:var(--muted);font-size:12px}
-#screen-multiplayer .mp-meter{height:9px;border-radius:99px;background:#342d4c;overflow:hidden}
-#screen-multiplayer .mp-meter>i{display:block;height:100%;width:100%;background:var(--hp);transition:width .2s}
-#screen-multiplayer .mp-boss-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-#screen-multiplayer .mp-boss-head strong{font-family:var(--font-display);font-size:22px;font-weight:400}
-#screen-multiplayer .mp-boss-meter{height:16px;border-radius:99px;background:#34202e;border:1px solid #68394a;overflow:hidden}
-#screen-multiplayer .mp-boss-meter>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a82d4c,#f06a43);transition:width .25s}
-#screen-multiplayer .mp-log{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
-#screen-multiplayer .mp-log>div{padding:7px 9px;background:var(--bg);border-radius:7px;overflow-wrap:anywhere}
-#screen-multiplayer .mp-log>div:last-child{color:var(--fg)}
-#screen-multiplayer .mp-actions button:disabled,#screen-multiplayer button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.25)}
-#screen-multiplayer .mp-note{font-size:12px;color:var(--muted);margin:0}
-#screen-multiplayer .mp-select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 12px;font:inherit;font-size:15px}
-#screen-multiplayer .mp-chat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-#screen-multiplayer .mp-chat-row input{min-width:0;background:var(--bg);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 12px;font:inherit}
-#screen-multiplayer .mp-chat-row button{padding:8px 16px}
-#screen-multiplayer .mp-actions [data-answer]{min-height:48px}
-@media(max-width:440px){#screen-multiplayer .mp-actions{grid-template-columns:1fr}#screen-multiplayer .panel{padding:14px}}
-</style>
+<button id="hmr-mp-entry" type="button">⚔️ 온라인 협동 모드 (2~4인)</button>
+<div id="hmr-mp-panel" role="dialog" aria-modal="true" aria-labelledby="hmr-mp-title">
+ <section id="hmr-mp-card">
+  <h2 id="hmr-mp-title">온라인 협동 모드</h2>
+  <p>방장이 방을 만들고 친구들이 코드를 입력해 참가합니다. 최대 4명까지 입장할 수 있습니다.</p>
+  <div class="hmr-mp-row">
+   <button id="hmr-mp-create" type="button">방 만들기</button>
+   <button id="hmr-mp-close" type="button">닫기</button>
+  </div>
+  <div class="hmr-mp-row">
+   <input id="hmr-mp-join-code" maxlength="6" inputmode="text" autocomplete="off" placeholder="초대 코드 6자리">
+   <button id="hmr-mp-join" type="button">참가</button>
+  </div>
+  <div id="hmr-mp-room" hidden>
+   <p>방 코드</p><div id="hmr-mp-code"></div>
+   <div id="hmr-mp-status" aria-live="polite"></div>
+   <b>참가자</b><ul id="hmr-mp-members"></ul>
+   <div class="hmr-mp-row">
+    <button id="hmr-mp-ready" type="button">준비 완료</button>
+    <button id="hmr-mp-start" type="button" disabled>게임 시작</button>
+   </div>
+   <div id="hmr-mp-battle" hidden style="margin:12px 0;padding:12px;border:1px solid #8b8b8b55;border-radius:12px">
+    <b>⚔️ 협동 전투</b>
+    <div id="hmr-mp-battle-state" style="font-size:13px;line-height:1.7;margin:8px 0">방장이 전투를 시작하면 여기에 파티 상태가 표시됩니다.</div>
+    <div class="hmr-mp-row">
+     <button type="button" data-hmr-action="attack">기본 공격</button>
+     <button type="button" data-hmr-action="special">특수 스킬</button>
+     <button type="button" data-hmr-action="ult">궁극기</button>
+     <button type="button" data-hmr-action="potion">포션</button>
+    </div>
+   </div>
+   <b>파티 채팅</b><div id="hmr-mp-chatlog" aria-live="polite"></div>
+   <div class="hmr-mp-row">
+    <input id="hmr-mp-chat" maxlength="160" placeholder="메시지 입력">
+    <button id="hmr-mp-send" type="button">전송</button>
+   </div>
+  </div>
+ </section>
+</div>
+
 <div id="app">
 
   <section id="screen-setup" class="screen">
@@ -290,11 +318,6 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
       <h3>2. 스타팅 장비</h3>
       <div class="picks" id="gear-start"></div>
       <div><button class="btn" id="btn-start" type="button">모험 시작</button></div>
-    </div>
-    <div class="panel">
-      <h3>3. 온라인 협동</h3>
-      <p class="lead" style="margin:0">친구와 최대 4명이 한 파티가 되어 하나의 보스를 함께 상대합니다. 기존 하드 모드와 별도로 진행됩니다.</p>
-      <div><button class="btn" id="btn-open-multiplayer" type="button">온라인 협동 레이드 ▶</button></div>
     </div>
   </section>
 
@@ -367,58 +390,10 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
     <div class="picks" id="raid-picks"></div>
     <div><button class="btn" type="button" id="btn-raid-back">마을로 돌아가기</button></div>
   </section>
-
-  <section id="screen-multiplayer" class="screen" hidden>
-    <div><h2>온라인 협동 도전</h2><p class="lead">최대 4명이 방에 모여 실시간으로 대화하고, 함께 고대 봉인 퍼즐을 해결합니다. 기존 하드 모드와 싱글플레이 레이드는 별도로 유지됩니다.</p></div>
-
-    <div class="panel" id="mp-connect-panel">
-      <h3>온라인 방 접속</h3>
-      <label class="field" for="mp-name">플레이어 이름
-        <input id="mp-name" type="text" maxlength="12" autocomplete="off" placeholder="용사">
-      </label>
-      <div class="mp-actions"><button class="btn" id="mp-create" type="button">방 만들기</button></div>
-      <p class="mp-note">방을 만든 뒤 표시되는 방 코드를 친구에게 보내세요.</p>
-      <label class="field" for="mp-code">친구의 방 코드
-        <input id="mp-code" type="text" maxlength="100" autocomplete="off" placeholder="방장이 보낸 코드를 입력">
-      </label>
-      <div class="mp-actions"><button class="btn" id="mp-join" type="button">방 참가</button></div>
-      <p class="mp-status" id="mp-connect-status" role="status" aria-live="polite">방을 만들거나 친구가 보낸 방 코드를 입력하세요.</p>
-    </div>
-
-    <div class="panel" id="mp-lobby-panel" hidden>
-      <h3>협동 대기실</h3>
-      <div class="mp-inline"><span>방 코드</span><code id="mp-room-code"></code><button class="mute" id="mp-copy-code" type="button">복사</button></div>
-      <p class="mp-status" id="mp-lobby-status" role="status" aria-live="polite"></p>
-      <div class="mp-party" id="mp-lobby-party"></div>
-      <p class="mp-note">2~4명이 모이고 모두 준비 완료를 누르면 방장이 협동 도전을 시작할 수 있습니다.</p>
-      <div class="mp-actions"><button class="mute" id="mp-ready" type="button">준비 완료</button><button class="btn" id="mp-start-challenge" type="button" disabled>협동 도전 시작</button><button class="mute" id="mp-leave-room" type="button">방 나가기</button></div>
-    </div>
-
-    <div class="panel" id="mp-battle-panel" hidden>
-      <div class="mp-boss-head"><strong>고대 봉인 퍼즐</strong><span id="mp-stage-label">1 / 3 단계</span></div>
-      <p class="lead" id="mp-question"></p>
-      <div class="mp-actions" id="mp-answer-options">
-        <button class="btn" type="button" data-answer="0">선택 1</button>
-        <button class="btn" type="button" data-answer="1">선택 2</button>
-        <button class="btn" type="button" data-answer="2">선택 3</button>
-        <button class="btn" type="button" data-answer="3">선택 4</button>
-      </div>
-      <p class="mp-status" id="mp-turn-status" role="status" aria-live="polite"></p>
-      <div><h3>진행 기록</h3><div class="mp-log" id="mp-challenge-log" aria-live="polite"></div></div>
-      <div class="mp-actions"><button class="mute" id="mp-exit-battle" type="button">협동 도전 나가기</button></div>
-    </div>
-
-    <div class="panel" id="mp-chat-panel" hidden>
-      <h3>파티 채팅</h3>
-      <div class="mp-log" id="mp-chat-log" aria-live="polite"></div>
-      <div class="mp-chat-row"><input id="mp-chat-input" type="text" maxlength="160" autocomplete="off" placeholder="파티원에게 메시지 보내기"><button class="mute" id="mp-chat-send" type="button">전송</button></div>
-    </div>
-
-    <div><button class="mute" id="mp-back" type="button">이전 화면으로</button></div>
-  </section>
 </div>
 <canvas id="confetti"></canvas>
 
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (function () {
 "use strict";
@@ -2194,10 +2169,10 @@ function setControls() {
 }
 
 /* ---------- 화면 전환 ---------- */
-const SCREENS = ["setup", "reward", "battle", "result", "hub", "shop", "raid", "multiplayer"];
+const SCREENS = ["setup", "reward", "battle", "result", "hub", "shop", "raid"];
 function show(name) {
   SCREENS.forEach((s) => { $("#screen-" + s).hidden = s !== name; });
-  $("#hud").hidden = name === "setup" || name === "result" || name === "multiplayer";
+  $("#hud").hidden = name === "setup" || name === "result";
   window.scrollTo({ top: 0 });
 }
 function applyArea(forced) {
@@ -2300,6 +2275,7 @@ async function spawn(afterReward) {
   }
   await wait(500);
   busy = false; setPill("me"); setControls();
+  mpSyncState();
 }
 
 const SKILL_COL = { gunner: "#ffd24a", archmage: "#ffb347", warrior: "#ff8a3a", wizard: "#ff5a4a", healer: "#7dffb0", darkwizard: "#5dff8a", yeon: "#6ec8ff", hero: "#ffd36a" };
@@ -2719,7 +2695,66 @@ async function reviveFx() {
   sparkles("p", ["#5dff8a", "#fff"], 900); sfx.level();
   setControls(); await wait(800);
 }
+let mpCoop = { enabled:false, host:false, party:new Map(), localId:null, activeId:null, resolving:false, broadcast:null, roomCode:"" };
+function mpSyncState() {
+  if (!mpCoop.enabled || !mpCoop.host) return;
+  const party = [...mpCoop.party.entries()].map(([id,m]) => ({
+    id, name:m.name, job:m.character?.kind || m.job, hp:m.character?.hp ?? 0,
+    maxHp:m.character?.maxHp ?? 0, alive:!!m.character?.alive, potions:m.potions ?? 0,
+    atk:m.character?.atk ?? 0, def:m.character?.def ?? 0
+  }));
+  const recentLog = [...document.querySelectorAll("#log p")].slice(-5).map(n=>n.textContent).filter(Boolean);
+  const state = {type:"coop-state", stage:turn, defeated, monster:monster?{name:monster.name,hp:monster.hp,maxHp:monster.maxHp,alive:monster.alive}:null, party, activeId:mpCoop.activeId, recentLog};
+  if (mpCoop.broadcast) mpCoop.broadcast(state);
+  const el=document.getElementById("hmr-mp-battle-state");
+  if(el) el.textContent = mpStateText(state);
+}
+function mpStateText(state) {
+  const lines = [`전투 ${state.stage || 1}/${TOTAL} · 처치 ${state.defeated || 0}/${TOTAL}`];
+  if(state.monster) lines.push(`보스: ${state.monster.name} · HP ${state.monster.hp}/${state.monster.maxHp}`);
+  (state.party||[]).forEach(p=>lines.push(`${p.name} (${p.job}) · HP ${p.hp}/${p.maxHp} · 포션 ${p.potions}${p.alive?"":" · 전투 불능"}`));
+  if(state.recentLog?.length) lines.push("", "최근 전투 기록", ...state.recentLog);
+  return lines.join("\n");
+}
+async function multiplayerAct(kind, actorId) {
+  if (!mpCoop.enabled || !mpCoop.host || mpCoop.resolving || busy || !monster || !monster.alive) return;
+  const member = mpCoop.party.get(actorId);
+  if (!member || !member.character || !member.character.alive) return;
+  const originalPlayer = player, originalPotions = potions;
+  if ((kind === "special" && !member.character.canSpecial()) || (kind === "ult" && !member.character.canUltimate()) || (kind === "potion" && member.potions <= 0)) return;
+  mpCoop.resolving = true; mpCoop.activeId = actorId;
+  player = member.character; potions = member.potions;
+  F.p.flash.innerHTML = ART[player.key]();
+  sfx.unlock(); busy = true; setControls(); setPill("me");
+  try {
+    const clashed = await playerTurn(kind);
+    member.potions = potions;
+    if (!monster.alive) {
+      const exp = monster.expReward, reward = goldFor(monster);
+      await victory();
+      for (const [id, other] of mpCoop.party) if (id !== actorId && other.character && other.character.alive) other.character.gainExp(exp);
+      mpCoop.partyGold = (mpCoop.partyGold || 0) + reward;
+    } else {
+      if (!clashed) { setPill("en"); await wait(350); await monsterTurn(); }
+      if (!player.alive && player.canRevive && player.canRevive()) await reviveFx();
+      if (!player.alive) log(`${player.name}은(는) 전투 불능 상태입니다. 다른 파티원이 이어서 행동할 수 있습니다.`, "bad");
+      busy = false; setPill("me"); setControls();
+    }
+  } catch (err) {
+    console.error("협동 전투 처리 오류", err);
+    busy = false;
+  } finally {
+    member.potions = potions;
+    player = originalPlayer;
+    potions = originalPotions;
+    F.p.flash.innerHTML = ART[player.key]();
+    mpCoop.resolving = false;
+    if (monster && monster.alive) { busy = false; setControls(); }
+    mpSyncState();
+  }
+}
 async function act(kind) {
+  if (mpCoop.enabled && mpCoop.host) return multiplayerAct(kind, mpCoop.localId);
   if (busy || !monster || !monster.alive || !player.alive) return;
   if ((kind === "special" && !player.canSpecial()) || (kind === "ult" && !player.canUltimate()) || (kind === "potion" && potions <= 0)) return;
   sfx.unlock(); busy = true; setControls(); setPill("me");
@@ -2826,14 +2861,13 @@ function renderHub(msg) {
   $("#hub-stage").innerHTML = `<div style="display:flex;gap:22px;align-items:center;padding:0 16px"><div style="width:96px">${ART[player.key]()}</div><div style="font-size:13px;color:var(--muted);line-height:1.8"><b style="color:var(--text)">Lv.${player.level} ${esc(player.kind)} ${esc(player.name)}</b><br>HP ${player.hp}/${player.maxHp} · 공격 ${player.atk} · 방어 ${player.def}<br>💰 ${gold}G · 🧪 포션 ${potions}개${townStory ? `<br>📍 진행: ${turn}번째 전투 직전 (처치 ${defeated}/12)` : `<br>🗼 최고 ${towerBest}층 · 🐉 용 레이드 ${raidTier.dragon}회 · ⚔️ 라이벌 레이드 ${raidTier.rival}회`}</div></div>`;
   const cards = townStory
     ? [["shop", "🏪", "상점", "골드로 포션과 능력치를 삽니다"], ["inn", "🛏️", "여관", "50G로 HP와 자원을 완전히 회복합니다"], ["resume", "⚔️", `모험 재개 (${turn}번째 전투)`, "준비가 끝나면 같은 전투에 다시 도전합니다"]]
-    : [["shop", "🏪", "상점", "골드로 포션과 능력치를 삽니다"], ["raid", "⚔️", "레이드", "강력한 보스에 도전하고 전설 장비를 얻습니다"], ["multiplayer", "🌐", "온라인 협동 레이드", "친구와 최대 4명이 함께 보스에 도전합니다"], ["tower", "🗼", "무한의 탑", "층마다 강해지는 몬스터. 올라갈수록 보상이 커집니다"], ["inn", "🛏️", "여관", "50G로 HP와 자원을 완전히 회복합니다"], ["end", "🏁", "모험 종료", "결과 화면으로 이동합니다"]];
+    : [["shop", "🏪", "상점", "골드로 포션과 능력치를 삽니다"], ["raid", "⚔️", "레이드", "강력한 보스에 도전하고 전설 장비를 얻습니다"], ["tower", "🗼", "무한의 탑", "층마다 강해지는 몬스터. 올라갈수록 보상이 커집니다"], ["inn", "🛏️", "여관", "50G로 HP와 자원을 완전히 회복합니다"], ["end", "🏁", "모험 종료", "결과 화면으로 이동합니다"]];
   $("#hub-picks").innerHTML = cards.map((c) => `<button class="pick legend" type="button" data-h="${c[0]}"><span class="gi"><span style="font-size:22px">${c[1]}</span><b>${c[2]}</b></span><span class="desc">${c[3]}</span></button>`).join("");
 }
 function hubGo(k) {
   sfx.ui();
   if (k === "shop") { renderShop(); show("shop"); renderHud(); }
   else if (k === "raid") { renderRaid(); show("raid"); renderHud(); }
-  else if (k === "multiplayer") { mpOpen(); }
   else if (k === "tower") { mode = "tower"; towerFloor = 1; spawn(); }
   else if (k === "resume") { townStory = false; spawn(); }
   else if (k === "inn") {
@@ -2909,241 +2943,6 @@ function buildSetup() {
   $("#title-cast").innerHTML = ["warrior", "wizard", "healer", "darkwizard", "gunner", "archmage", "yeon", "hero"].map((k) => `<div>${ART[k]()}</div>`).join("");
 }
 
-/* ---------- 온라인 협동 도전 추가 모듈 ---------- */
-// 기존 싱글플레이 전투/레이드 로직은 건드리지 않고, 온라인 방/채팅/협동 퍼즐만 별도로 관리한다.
-const MP = { peer: null, conn: null, connections: new Map(), state: null, localId: "", isHost: false, profile: null, loading: null, backScreen: "setup" };
-const mp$ = (id) => document.getElementById(id);
-const MP_QUESTIONS = [
-  { prompt: "해가 떠오르는 방향은 어디일까요?", options: ["서쪽", "동쪽", "남쪽", "북쪽"], answer: 1 },
-  { prompt: "일주일의 첫날을 월요일로 볼 때, 월요일 다음 날은?", options: ["수요일", "금요일", "화요일", "일요일"], answer: 2 },
-  { prompt: "물이 얼면 무엇이 될까요?", options: ["얼음", "수증기", "모래", "소금"], answer: 0 }
-];
-function mpSetStatus(message) { const el = mp$("mp-connect-status"); if (el) el.textContent = message; }
-function mpSafeName(value) { const name = String(value || "").replace(/[<>]/g, "").trim().slice(0, 12); return name || "용사"; }
-function mpLocalProfile() { return { name: mpSafeName(mp$("mp-name").value) }; }
-function mpOpen() {
-  MP.backScreen = player ? "hub" : "setup";
-  mp$("mp-connect-panel").hidden = true; mp$("mp-lobby-panel").hidden = true;
-  mp$("mp-battle-panel").hidden = true; mp$("mp-chat-panel").hidden = true;
-  mp$("mp-name").value = player ? player.name : mpSafeName(mp$("name").value || "용사");
-  if (!MP.peer) { mp$("mp-connect-panel").hidden = false; mpSetStatus("방을 만들거나 친구가 보낸 방 코드를 입력하세요."); }
-  else mpRender();
-  show("multiplayer");
-}
-function mpSetBusy(busy) { ["mp-create", "mp-join"].forEach((id) => { if (mp$(id)) mp$(id).disabled = busy; }); }
-function mpEnsurePeerLibrary() {
-  if (window.Peer || window.peerjs?.Peer) return Promise.resolve(window.Peer || window.peerjs.Peer);
-  if (MP.loading) return MP.loading;
-  MP.loading = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"; script.async = true;
-    script.onload = () => { const Ctor = window.Peer || window.peerjs?.Peer; if (Ctor) resolve(Ctor); else reject(new Error("온라인 연결 모듈을 불러오지 못했습니다.")); };
-    script.onerror = () => reject(new Error("온라인 연결 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요."));
-    document.head.appendChild(script);
-  }).catch((error) => { MP.loading = null; throw error; });
-  return MP.loading;
-}
-async function mpNewPeer() {
-  const PeerCtor = await mpEnsurePeerLibrary(); const peer = new PeerCtor(); MP.peer = peer;
-  peer.on("error", (error) => {
-    const message = error?.type === "peer-unavailable" ? "해당 방을 찾을 수 없습니다. 방 코드가 맞는지 확인하세요." : `연결 오류: ${error?.message || error?.type || "알 수 없는 오류"}`;
-    mpSetStatus(message);
-  });
-  const id = await new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error("온라인 서버 응답이 늦어지고 있습니다. 잠시 후 다시 시도하세요.")), 18000);
-    peer.once("open", (peerId) => { clearTimeout(timer); resolve(peerId); });
-    peer.once("error", (error) => { clearTimeout(timer); reject(error); });
-  });
-  MP.localId = id; return peer;
-}
-function mpCreateRoom() {
-  if (MP.peer) return;
-  MP.isHost = true; MP.profile = mpLocalProfile(); mpSetBusy(true);
-  mpSetStatus("방을 만들고 있습니다. 온라인 연결 서버에 접속 중...");
-  mpNewPeer().then((peer) => {
-    MP.state = { roomId: MP.localId, hostId: MP.localId, phase: "lobby", members: [{ id: MP.localId, name: MP.profile.name, ready: true }], stage: 1, votes: {}, logs: ["🌐 협동 대기실이 만들어졌습니다."], chat: [] };
-    peer.on("connection", mpHandleIncomingConnection); mpRender();
-  }).catch((error) => { mpSetStatus(error.message || "방을 만들지 못했습니다."); mpDestroyConnection(false); }).finally(() => mpSetBusy(false));
-}
-function mpJoinRoom() {
-  if (MP.peer) return;
-  const roomId = String(mp$("mp-code").value || "").trim();
-  if (!roomId) { mpSetStatus("방장이 보낸 방 코드를 입력하세요."); return; }
-  MP.isHost = false; MP.profile = mpLocalProfile(); MP.hostId = roomId; mpSetBusy(true);
-  mpSetStatus("방에 연결하고 있습니다...");
-  mpNewPeer().then((peer) => {
-    const conn = peer.connect(roomId, { reliable: true, serialization: "json" }); MP.conn = conn;
-    conn.on("open", () => { conn.send({ type: "join", profile: MP.profile }); mpSetStatus("참가 요청을 보냈습니다. 대기실 정보를 기다리는 중..."); });
-    conn.on("data", (message) => mpHandleGuestMessage(message));
-    conn.on("close", () => {
-      if (MP.peer && !MP.isHost) {
-        mpDestroyConnection(false); mpSetStatus("방 연결이 종료되었습니다. 새 방에 참가할 수 있습니다.");
-        mp$("mp-connect-panel").hidden = false; mp$("mp-lobby-panel").hidden = true; mp$("mp-battle-panel").hidden = true; mp$("mp-chat-panel").hidden = true;
-      }
-    });
-    conn.on("error", (error) => mpSetStatus(`방 연결 오류: ${error?.message || "연결 실패"}`));
-  }).catch((error) => { mpSetStatus(error.message || "방에 참가하지 못했습니다."); mpDestroyConnection(false); }).finally(() => mpSetBusy(false));
-}
-function mpHandleIncomingConnection(conn) {
-  if (!MP.isHost || !MP.state) { conn.close(); return; }
-  MP.connections.set(conn.peer, conn);
-  conn.on("data", (message) => mpHandleHostMessage(conn, message));
-  conn.on("close", () => mpRemoveMember(conn.peer)); conn.on("error", () => mpRemoveMember(conn.peer));
-}
-function mpHandleHostMessage(conn, message) {
-  if (!message || typeof message !== "object" || !MP.state) return;
-  if (message.type === "join") {
-    if (MP.state.phase !== "lobby") { conn.send({ type: "reject", message: "도전이 이미 시작되었습니다." }); conn.close(); return; }
-    if (MP.state.members.length >= 4) { conn.send({ type: "reject", message: "방 인원이 가득 찼습니다. (최대 4명)" }); conn.close(); return; }
-    if (MP.state.members.some((m) => m.id === conn.peer)) return;
-    const member = { id: conn.peer, name: mpSafeName(message.profile?.name), ready: false };
-    MP.state.members.push(member); mpAddLog(`${member.name} 님이 참가했습니다.`); mpBroadcast();
-  } else if (message.type === "ready") {
-    if (MP.state.phase !== "lobby") return;
-    const member = MP.state.members.find((m) => m.id === conn.peer); if (!member) return;
-    member.ready = !!message.ready; mpAddLog(`${member.name}: ${member.ready ? "준비 완료" : "준비 취소"}`); mpBroadcast();
-  } else if (message.type === "answer") mpProcessAnswer(conn.peer, message.answer);
-  else if (message.type === "chat") mpAddChat(conn.peer, message.text);
-  else if (message.type === "leave") mpRemoveMember(conn.peer);
-}
-function mpHandleGuestMessage(message) {
-  if (!message || typeof message !== "object") return;
-  if (message.type === "state" && message.state) { MP.state = message.state; mpRender(); }
-  else if (message.type === "reject") {
-    const reason = message.message || "방 참가가 거절되었습니다."; mpDestroyConnection(false); mpSetStatus(reason);
-    mp$("mp-connect-panel").hidden = false; mp$("mp-lobby-panel").hidden = true; mp$("mp-battle-panel").hidden = true; mp$("mp-chat-panel").hidden = true;
-  } else if (message.type === "room-closed") {
-    mpDestroyConnection(false); mpSetStatus("방장이 방을 종료했습니다.");
-    mp$("mp-connect-panel").hidden = false; mp$("mp-lobby-panel").hidden = true; mp$("mp-battle-panel").hidden = true; mp$("mp-chat-panel").hidden = true;
-  }
-}
-function mpRemoveMember(id) {
-  if (!MP.isHost || !MP.state) return;
-  const old = MP.state.members.find((m) => m.id === id); if (!old) return;
-  MP.state.members = MP.state.members.filter((m) => m.id !== id); delete MP.state.votes[id]; MP.connections.delete(id);
-  mpAddLog(`${old.name} 님이 방을 나갔습니다.`);
-  if (MP.state.phase === "challenge" && MP.state.members.length < 2) { MP.state.phase = "lobby"; MP.state.stage = 1; MP.state.votes = {}; mpAddLog("참가자가 부족해져 대기실로 돌아왔습니다."); }
-  else if (MP.state.phase === "challenge" && Object.keys(MP.state.votes).length === MP.state.members.length) mpResolveAnswers();
-  mpBroadcast();
-}
-function mpAddLog(line) { if (MP.state) MP.state.logs = (MP.state.logs || []).concat(String(line)).slice(-30); }
-function mpAddChat(senderId, text) {
-  if (!MP.isHost || !MP.state) return;
-  const member = MP.state.members.find((m) => m.id === senderId); if (!member) return;
-  const message = String(text || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 160); if (!message) return;
-  MP.state.chat = (MP.state.chat || []).concat({ name: member.name, text: message }).slice(-60); mpBroadcast();
-}
-function mpBroadcast() {
-  if (!MP.state) return;
-  mpRender(); const packet = { type: "state", state: MP.state };
-  MP.connections.forEach((conn) => { if (conn && conn.open) { try { conn.send(packet); } catch (_) {} } });
-}
-function mpToggleReady() {
-  if (!MP.state || MP.state.phase !== "lobby") return;
-  const self = MP.state.members.find((m) => m.id === MP.localId); if (!self || MP.isHost) return;
-  const ready = !self.ready;
-  if (MP.isHost) { self.ready = ready; mpBroadcast(); }
-  else if (MP.conn && MP.conn.open) MP.conn.send({ type: "ready", ready });
-}
-function mpStartChallenge() {
-  if (!MP.isHost || !MP.state || MP.state.phase !== "lobby" || MP.state.members.length < 2 || MP.state.members.length > 4) return;
-  if (!MP.state.members.every((m) => m.ready)) { mpAddLog("모든 참가자가 준비 완료를 눌러야 시작할 수 있습니다."); mpBroadcast(); return; }
-  MP.state.phase = "challenge"; MP.state.stage = 1; MP.state.votes = {};
-  mpAddLog("🔐 고대 봉인 퍼즐을 시작합니다. 각 단계에서 파티원 모두 정답을 골라야 합니다."); mpBroadcast();
-}
-function mpSubmitAnswer(answer) {
-  if (!MP.state || MP.state.phase !== "challenge") return;
-  if (MP.isHost) mpProcessAnswer(MP.localId, answer);
-  else if (MP.conn && MP.conn.open) MP.conn.send({ type: "answer", answer: Number(answer) });
-}
-function mpProcessAnswer(memberId, answer) {
-  const state = MP.state; if (!MP.isHost || !state || state.phase !== "challenge") return;
-  const member = state.members.find((m) => m.id === memberId); const q = MP_QUESTIONS[state.stage - 1];
-  if (!member || !q || !Number.isInteger(Number(answer)) || Number(answer) < 0 || Number(answer) > 3 || Object.prototype.hasOwnProperty.call(state.votes, memberId)) return;
-  state.votes[memberId] = Number(answer); mpAddLog(`${member.name} 님이 답을 제출했습니다. (${Object.keys(state.votes).length}/${state.members.length})`);
-  if (Object.keys(state.votes).length === state.members.length) mpResolveAnswers();
-  mpBroadcast();
-}
-function mpResolveAnswers() {
-  const state = MP.state; if (!state || state.phase !== "challenge") return;
-  const q = MP_QUESTIONS[state.stage - 1];
-  const everyoneCorrect = state.members.length >= 2 && state.members.every((m) => state.votes[m.id] === q.answer);
-  if (everyoneCorrect) {
-    mpAddLog(`✅ ${state.stage}단계 봉인이 풀렸습니다!`);
-    if (state.stage >= MP_QUESTIONS.length) { state.phase = "won"; mpAddLog("🏆 모든 참가자가 힘을 합쳐 고대 봉인을 해제했습니다!"); }
-    else { state.stage++; state.votes = {}; }
-  } else {
-    mpAddLog("🔁 답이 맞지 않았습니다. 파티원들과 다시 상의한 뒤 재도전하세요."); state.votes = {};
-  }
-}
-function mpSendChat() {
-  const field = mp$("mp-chat-input"); const text = String(field.value || "").trim().slice(0, 160); if (!text) return;
-  if (MP.isHost) mpAddChat(MP.localId, text);
-  else if (MP.conn && MP.conn.open) MP.conn.send({ type: "chat", text });
-  field.value = "";
-}
-function mpRenderMembers(container) {
-  container.replaceChildren();
-  (MP.state?.members || []).forEach((m) => {
-    const card = document.createElement("div"); card.className = "mp-member";
-    const title = document.createElement("b"); title.textContent = `${m.name}${m.id === MP.localId ? " (나)" : ""}`;
-    const status = document.createElement("small"); status.textContent = m.id === MP.state.hostId ? "방장" : (m.ready ? "준비 완료" : "대기 중");
-    card.append(title, status); container.appendChild(card);
-  });
-}
-function mpRender() {
-  const state = MP.state; if (!state) return;
-  const lobby = state.phase === "lobby";
-  mp$("mp-connect-panel").hidden = true; mp$("mp-lobby-panel").hidden = !lobby;
-  mp$("mp-battle-panel").hidden = lobby; mp$("mp-chat-panel").hidden = false;
-  mp$("mp-room-code").textContent = state.roomId || "-";
-  mp$("mp-lobby-status").textContent = MP.isHost ? "당신은 방장입니다. 친구들이 참가하고 준비 완료를 누를 때까지 기다리세요." : "방에 참가했습니다. 준비 완료를 누른 뒤 방장이 시작할 때까지 기다리세요.";
-  mpRenderMembers(mp$("mp-lobby-party"));
-  const local = state.members.find((m) => m.id === MP.localId);
-  mp$("mp-ready").hidden = MP.isHost || !lobby;
-  mp$("mp-ready").textContent = local?.ready ? "준비 취소" : "준비 완료";
-  mp$("mp-start-challenge").disabled = !MP.isHost || state.members.length < 2 || state.members.length > 4 || !state.members.every((m) => m.ready);
-  mp$("mp-chat-log").replaceChildren();
-  (state.chat || []).slice(-30).forEach((entry) => {
-    const row = document.createElement("div"); row.textContent = `${entry.name}: ${entry.text}`; mp$("mp-chat-log").appendChild(row);
-  });
-  mp$("mp-chat-log").scrollTop = mp$("mp-chat-log").scrollHeight;
-  if (!lobby) {
-    const complete = state.phase === "won";
-    const q = MP_QUESTIONS[Math.max(0, Math.min(MP_QUESTIONS.length - 1, state.stage - 1))];
-    mp$("mp-stage-label").textContent = complete ? "완료" : `${state.stage} / ${MP_QUESTIONS.length} 단계`;
-    mp$("mp-question").textContent = complete ? "모든 봉인이 해제되었습니다! 파티원 모두 성공했습니다." : q.prompt;
-    const options = [...mp$("mp-answer-options").querySelectorAll("[data-answer]")];
-    options.forEach((button, i) => { button.textContent = q.options[i]; button.hidden = complete; button.disabled = complete || Object.prototype.hasOwnProperty.call(state.votes, MP.localId); });
-    const votes = Object.keys(state.votes || {}).length;
-    mp$("mp-turn-status").textContent = complete ? "🏆 협동 도전을 완료했습니다." : Object.prototype.hasOwnProperty.call(state.votes, MP.localId) ? `제출 완료 · 다른 파티원을 기다리는 중 (${votes}/${state.members.length})` : `정답을 선택하세요. 제출 현황 ${votes}/${state.members.length}`;
-    mp$("mp-challenge-log").replaceChildren();
-    (state.logs || []).slice(-18).forEach((line) => { const row = document.createElement("div"); row.textContent = line; mp$("mp-challenge-log").appendChild(row); });
-    mp$("mp-challenge-log").scrollTop = mp$("mp-challenge-log").scrollHeight;
-  }
-}
-function mpLeaveRoom() {
-  if (MP.isHost && MP.connections.size) MP.connections.forEach((conn) => { if (conn.open) { try { conn.send({ type: "room-closed" }); } catch (_) {} conn.close(); } });
-  else if (MP.conn && MP.conn.open) { try { MP.conn.send({ type: "leave" }); } catch (_) {} }
-  mpDestroyConnection(true);
-  mp$("mp-connect-panel").hidden = false; mp$("mp-lobby-panel").hidden = true;
-  mp$("mp-battle-panel").hidden = true; mp$("mp-chat-panel").hidden = true;
-  mpSetStatus("방에서 나왔습니다. 새 방을 만들거나 다른 방에 참가할 수 있습니다.");
-}
-function mpDestroyConnection(clearStatus) {
-  try { MP.connections.forEach((conn) => { try { conn.close(); } catch (_) {} }); } catch (_) {}
-  MP.connections.clear(); try { if (MP.conn) MP.conn.close(); } catch (_) {}
-  try { if (MP.peer && !MP.peer.destroyed) MP.peer.destroy(); } catch (_) {}
-  MP.peer = null; MP.conn = null; MP.state = null; MP.localId = ""; MP.hostId = ""; MP.profile = null; MP.isHost = false;
-  if (clearStatus) mpSetStatus("연결이 종료되었습니다.");
-}
-function mpCopyRoomCode() {
-  const code = MP.state?.roomId || ""; if (!code) return;
-  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => { mp$("mp-lobby-status").textContent = "방 코드를 복사했습니다. 친구에게 보내세요."; }).catch(() => { mp$("mp-lobby-status").textContent = `방 코드: ${code}`; });
-  else { const field = document.createElement("textarea"); field.value = code; document.body.appendChild(field); field.select(); try { document.execCommand("copy"); mp$("mp-lobby-status").textContent = "방 코드를 복사했습니다. 친구에게 보내세요."; } catch (_) { mp$("mp-lobby-status").textContent = `방 코드: ${code}`; } field.remove(); }
-}
-function mpBack() { if (MP.peer) mpLeaveRoom(); show(MP.backScreen === "hub" && player ? "hub" : "setup"); }
-
 /* ---------- 이벤트 ---------- */
 buildSetup();
 show("setup");
@@ -3179,22 +2978,155 @@ document.addEventListener("keydown", (e) => {
 });
 ["attack", "special", "ult", "potion"].forEach((k) => { $("#i-" + k).innerHTML = ICON[k]; });
 
-// 온라인 협동 도전 이벤트
-$("#btn-open-multiplayer").addEventListener("click", mpOpen);
-$("#mp-create").addEventListener("click", mpCreateRoom);
-$("#mp-join").addEventListener("click", mpJoinRoom);
-$("#mp-copy-code").addEventListener("click", mpCopyRoomCode);
-$("#mp-ready").addEventListener("click", mpToggleReady);
-$("#mp-start-challenge").addEventListener("click", mpStartChallenge);
-$("#mp-leave-room").addEventListener("click", mpLeaveRoom);
-$("#mp-exit-battle").addEventListener("click", mpLeaveRoom);
-$("#mp-back").addEventListener("click", mpBack);
-$("#mp-answer-options").addEventListener("click", (e) => { const b = e.target.closest("[data-answer]"); if (b) mpSubmitAnswer(Number(b.dataset.answer)); });
-$("#mp-chat-send").addEventListener("click", mpSendChat);
-$("#mp-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") mpSendChat(); });
-$("#mp-code").addEventListener("keydown", (e) => { if (e.key === "Enter") mpJoinRoom(); });
-
-})();
-</script>
+/* ---------- 온라인 파티 연결 (독립 모듈; 기존 싱글플레이 로직은 그대로 유지) ---------- */
+function initHmrMultiplayer(){
+ "use strict";
+ const $ = id => document.getElementById(id);
+ const panel=$("hmr-mp-panel"), entry=$("hmr-mp-entry"), roomBox=$("hmr-mp-room");
+ if(!panel||!entry) return;
+ let peer=null, hostConn=null, isHost=false, roomCode="", ready=false, members=new Map(), conns=new Set();
+ let myId="p-"+Math.random().toString(36).slice(2,8), started=false;
+ const setStatus=t=>$("hmr-mp-status").textContent=t;
+ const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
+ const selected=()=>({
+   name:(document.getElementById("name")?.value||"플레이어").trim().slice(0,18)||"플레이어",
+   job:document.querySelector('input[name="job"]:checked')?.value||"warrior",
+   gear:document.querySelector('input[name="sgear"]:checked')?.value||"1"
+ });
+ const addChat=(name,msg)=>{
+   const box=$("hmr-mp-chatlog"),line=document.createElement("div");
+   line.textContent=name+": "+msg;box.appendChild(line);box.scrollTop=box.scrollHeight;
+ };
+ function sendHost(data){if(isHost){conns.forEach(c=>{if(c.open)c.send(data);});}else if(hostConn&&hostConn.open)hostConn.send(data);}
+ function renderMembers(){
+   const ul=$("hmr-mp-members");ul.replaceChildren();
+   [...members.values()].forEach(m=>{const li=document.createElement("li");li.textContent=(m.name||m.id)+" · "+(m.job||"직업 미선택")+(m.ready?" · 준비 완료":" · 준비 중")+(m.host?" · 방장":"");ul.appendChild(li);});
+   $("hmr-mp-start").disabled=!(isHost&&members.size>=2&&[...members.values()].every(m=>m.ready));
+ }
+ function broadcastRoster(){
+   const roster=[...members.values()];
+   conns.forEach(c=>{if(c.open)c.send({type:"roster",roster});});
+   renderMembers();
+ }
+ function closeNetwork(){
+   try{conns.forEach(c=>c.close());}catch(e){}
+   try{hostConn&&hostConn.close();}catch(e){}
+   try{peer&&peer.destroy();}catch(e){}
+   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;
+   mpCoop.enabled=false;mpCoop.party.clear();mpCoop.broadcast=null;
+   roomBox.hidden=true;$("hmr-mp-battle").hidden=true;
+ }
+ function enterRoom(){
+   roomBox.hidden=false;panel.classList.add("open");
+   $("hmr-mp-ready").textContent="준비 완료";$("hmr-mp-chatlog").replaceChildren();
+ }
+ function makePeer(id){
+   if(!window.Peer){setStatus("온라인 연결 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");return null;}
+   return new window.Peer(id,{debug:0});
+ }
+ function showBattle(state){
+   $("hmr-mp-battle").hidden=false;
+   $("hmr-mp-battle-state").textContent=state?mpStateText(state):"방장이 협동 전투를 준비하고 있습니다.";
+   $("hmr-mp-start").disabled=true;$("hmr-mp-ready").disabled=true;
+   setStatus("협동 전투 진행 중 · 행동 버튼으로 차례에 참여하세요.");
+ }
+ function buildHostParty(){
+   mpCoop.party.clear();
+   mpCoop.party.set(myId,{id:myId,name:player.name,job:player.key,character:player,potions:potions});
+   const classes={warrior:Warrior,wizard:Wizard,healer:Healer,darkwizard:DarkWizard,gunner:Gunner,archmage:Archmage,yeon:Yeon,hero:Hero};
+   for(const m of members.values()){
+     if(m.host)continue;
+     const Cls=classes[m.job]||Warrior,ch=new Cls(m.name||"모험가");
+     if(m.gear==="1")ch.atk+=8;
+     else if(m.gear==="2"){ch.maxHp+=30;ch.hp+=30;ch.def+=5;}
+     else {ch.atk+=4;ch.def+=3;}
+     mpCoop.party.set(m.id,{id:m.id,name:m.name,job:m.job,character:ch,potions:7});
+   }
+   mpCoop.enabled=true;mpCoop.host=true;mpCoop.localId=myId;mpCoop.activeId=myId;mpCoop.broadcast=sendHost;
+ }
+ function handleHostMessage(conn,data){
+   if(!data||typeof data!=="object")return;
+   if(data.type==="hello"){
+     if(members.size>=4){conn.send({type:"full"});conn.close();return;}
+     members.set(conn.peer,{id:conn.peer,name:String(data.name||"플레이어").slice(0,18),job:String(data.job||"warrior"),gear:String(data.gear||"1"),ready:false,host:false});
+     broadcastRoster();
+   }else if(data.type==="ready"){
+     const m=members.get(conn.peer);if(m){m.ready=!!data.ready;broadcastRoster();}
+   }else if(data.type==="chat"){
+     const m=members.get(conn.peer);if(!m)return;
+     const msg=String(data.message||"").slice(0,160);addChat(m.name,msg);
+     sendHost({type:"chat",name:m.name,message:msg});
+   }else if(data.type==="action"){
+     if(started&&["attack","special","ult","potion"].includes(data.kind))multiplayerAct(data.kind,conn.peer);
+   }
+ }
+ function handleGuestMessage(data){
+   if(!data||typeof data!=="object")return;
+   if(data.type==="full"){setStatus("방이 가득 찼습니다.");closeNetwork();return;}
+   if(data.type==="roster"){
+     members.clear();(data.roster||[]).forEach(m=>members.set(m.id,m));renderMembers();
+   }else if(data.type==="chat")addChat(data.name,data.message);
+   else if(data.type==="start"){
+     mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;showBattle(null);
+   }else if(data.type==="coop-state")showBattle(data);
+ }
+ entry.addEventListener("click",()=>panel.classList.add("open"));
+ $("hmr-mp-close").addEventListener("click",()=>panel.classList.remove("open"));
+ $("hmr-mp-create").addEventListener("click",()=>{
+   if(peer)return;
+   const me=selected();roomCode=code();isHost=true;peer=makePeer("hmr-"+roomCode.toLowerCase());if(!peer)return;
+   peer.on("open",()=>{
+     members.set(myId,{id:myId,name:me.name,job:me.job,gear:me.gear,ready:false,host:true});
+     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 친구에게 코드를 알려주세요.");renderMembers();
+   });
+   peer.on("connection",conn=>{
+     conns.add(conn);conn.on("data",data=>handleHostMessage(conn,data));
+     conn.on("close",()=>{members.delete(conn.peer);conns.delete(conn);broadcastRoster();});
+   });
+   peer.on("error",e=>setStatus("온라인 연결 오류: "+(e.type||"unknown")));
+ });
+ $("hmr-mp-join").addEventListener("click",()=>{
+   if(peer)return;
+   roomCode=$("hmr-mp-join-code").value.trim().toUpperCase();
+   if(!/^[A-Z0-9]{6}$/.test(roomCode)){setStatus("초대 코드 6자리를 입력해 주세요.");return;}
+   const me=selected();peer=makePeer();if(!peer)return;
+   peer.on("open",()=>{
+     hostConn=peer.connect("hmr-"+roomCode.toLowerCase(),{reliable:true});
+     hostConn.on("open",()=>{
+       enterRoom();setStatus("방에 연결되었습니다.");
+       hostConn.send({type:"hello",name:me.name,job:me.job,gear:me.gear});
+     });
+     hostConn.on("data",handleGuestMessage);
+     hostConn.on("close",()=>setStatus("방장과 연결이 끊어졌습니다."));
+   });
+   peer.on("error",e=>setStatus("참가 실패: 방 코드 또는 연결 상태를 확인해 주세요."));
+ });
+ $("hmr-mp-ready").addEventListener("click",()=>{
+   ready=!ready;$("hmr-mp-ready").textContent=ready?"준비 취소":"준비 완료";
+   if(isHost){const m=members.get(myId);if(m){m.ready=ready;broadcastRoster();}}
+   else sendHost({type:"ready",ready});
+ });
+ $("hmr-mp-start").addEventListener("click",async()=>{
+   if(!isHost||started)return;started=true;
+   try{
+     await newGame();buildHostParty();showBattle(null);sendHost({type:"start"});mpSyncState();
+     setStatus("협동 전투 시작 · 방장은 기존 전투 화면에서, 참가자는 이 패널에서 행동하세요.");
+   }catch(err){started=false;setStatus("게임 시작 실패: "+(err?.message||"오류"));}
+ });
+ $("hmr-mp-battle").addEventListener("click",e=>{
+   const btn=e.target.closest("[data-hmr-action]");if(!btn||isHost)return;
+   sendHost({type:"action",kind:btn.getAttribute("data-hmr-action")});
+   setStatus("행동을 보냈습니다: "+btn.textContent);
+ });
+ $("hmr-mp-send").addEventListener("click",()=>{
+   const input=$("hmr-mp-chat"),msg=input.value.trim();if(!msg)return;input.value="";
+   const name=selected().name;addChat(name,msg);
+   if(isHost)sendHost({type:"chat",name,message:msg});else sendHost({type:"chat",message:msg});
+ });
+ $("hmr-mp-chat").addEventListener("keydown",e=>{if(e.key==="Enter")$("hmr-mp-send").click();});
+ window.addEventListener("beforeunload",closeNetwork);
+}
+initHmrMultiplayer();
+})();</script>
 
 </body></html>
