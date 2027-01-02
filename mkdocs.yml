@@ -73,15 +73,15 @@ nav:
       - Jarvis: projects/jarvis.md
 
   - 웹 페이지:
-      - Web Page: 01-webpage.md
-      - GitHub: 02-github-web-blog.md
-      - Git: 03-git.md
-      - Markdown: 04-markdown.md
-      - MkDocs 설치: 05-mkdocs-setup.md
-      - Git 배포: 06-git-deploy.md
-      - Note 게시와 디자인: 07-note-posting-design.md
-      - Markdown 치트시트: 08-markdown_mkdocs_레퍼런스.md
-
+      - 1. Web Page: 01-webpage.md
+      - 2. GitHub: 02-github-web-blog.md
+      - 3. Git: 03-git.md
+      - 4. Markdown: 04-markdown.md
+      - 5. MkDocs 설치: 05-mkdocs-setup.md
+      - 6. Git 배포: 06-git-deploy.md
+      - 7. Note 게시와 디자인: 07-note-posting-design.md
+      - 8. Markdown 치트시트: 08-markdown_mkdocs_레퍼런스.md
+      - 9. Troubleshooting and Glossary : 09-Troubleshooting_and_Glossary.md
 markdown_extensions:
   - admonition
   - footnotes
