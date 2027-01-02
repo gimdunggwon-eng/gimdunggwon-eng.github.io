@@ -790,6 +790,13 @@ const isHiddenSafe = (target, fallback = true) => {
     : target;
   return el ? !!el.hidden : fallback;
 };
+const setTextSafe = (target, value) => {
+  const el = typeof target === "string"
+    ? (target.startsWith("#") ? document.querySelector(target) : document.getElementById(target))
+    : target;
+  if (el) el.textContent = value == null ? "" : String(value);
+  return !!el;
+};
 let RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, RM ? ms * 0.4 : ms));
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -2068,8 +2075,8 @@ function bubbleOff() {
 }
 function addLog(text, cls) {
   const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = text;
-  const lg = $("#log"); lg.appendChild(p); lg.scrollTop = lg.scrollHeight;
-  if (cls !== "dmg") $("#caption").textContent = text;
+  const lg = $("#log"); if (lg) { lg.appendChild(p); lg.scrollTop = lg.scrollHeight; }
+  if (cls !== "dmg") setTextSafe("#caption", text);
 }
 let lvBusy = false, lvSkip = false, lvResolve = null, lvHintEl = null;
 function lvHint(on) {
@@ -2141,7 +2148,7 @@ function buildPlateM() {
   PL.m = { el, name: q(".nm b"), lv: q(".nm span"), bar: q(".bar"), ghost: q(".ghost"), hp: q(".hp"), hpn: q(".bar .num"), shb: q(".bar.thin"), sh: q(".sh"), shn: q(".bar.thin .num"), warn: q(".warn") };
 }
 function updatePlates() {
-  if (!player || !PL.p.name) return;
+  if (!player || !PL?.p?.name || !PL.p?.lv || !PL.p?.hpn || !PL.p?.hp || !PL.p?.ghost || !PL.p?.rsn) return;
   const a = PL.p, vp = view.p;
   a.name.textContent = player.name; a.lv.textContent = `Lv.${player.level} ${player.kind}`;
   a.hp.style.width = a.ghost.style.width = pct(vp.hp, vp.maxHp); a.hpn.textContent = `HP ${vp.hp} / ${vp.maxHp}`;
@@ -2149,7 +2156,7 @@ function updatePlates() {
   const r = player.resource(); a.rs.className = "rs " + r.cls; a.rs.style.width = pct(Math.min(r.v, r.max), r.max); a.rsn.textContent = `${r.label} ${r.v} / ${r.max}`;
   a.xp.style.width = pct(player.exp, player.level * 100);
   a.stat.innerHTML = `<span>공격 ${player.atk}</span><span>방어 ${player.def}</span><span>EXP ${player.exp}/${player.level * 100}</span>`;
-  if (monster && PL.m.name) {
+  if (monster && PL?.m?.name && PL.m?.lv && PL.m?.hpn && PL.m?.hp && PL.m?.ghost && PL.m?.warn) {
     const b = PL.m, vm = view.m;
     b.name.textContent = monster.name; b.lv.textContent = `${monster.boss ? "BOSS" : "몬스터"} Lv.${monster.lv || 1}`;
     b.hp.style.width = b.ghost.style.width = pct(vm.hp, vm.maxHp); b.hpn.textContent = `HP ${vm.hp} / ${vm.maxHp}`;
@@ -2813,8 +2820,10 @@ function mpRenderPartyVisuals(party, activeId) {
 }
 function mpRenderActivePlate(state) {
   const active = (state?.party || []).find(p => String(p.id) === String(state?.activeId)) || (state?.party || [])[0];
-  if (!active || !PL?.p) return;
+  if (!active) return;
+  if (!PL?.p?.name || !PL.p?.lv || !PL.p?.hpn || !PL.p?.hp || !PL.p?.ghost || !PL.p?.rs || !PL.p?.rsn || !PL.p?.xp || !PL.p?.stat || !PL.p?.bar) buildPlateP();
   const a = PL.p;
+  if (!a?.name || !a?.lv || !a?.hpn || !a?.hp || !a?.ghost || !a?.bar || !a?.rs || !a?.rsn || !a?.xp || !a?.stat) return;
   const hp = Math.max(0, Number(active.hp) || 0), maxHp = Math.max(1, Number(active.maxHp) || 1);
   const res = active.resource;
   a.name.textContent = active.name || "모험가";
@@ -2863,8 +2872,8 @@ function mpSyncState() {
     type:"coop-state", stage:Math.min(turn || 1,TOTAL), defeated:typeof defeated==="number"?defeated:0,
     monster:monster?{name:monster.name,hp:monster.hp,maxHp:monster.maxHp,alive:monster.alive,sprite:monster.sprite,boss:!!monster.boss,lv:monster.lv||1,atk:monster.atk||0,def:monster.def||0,shield:view?.m?.shield??monster.shield??0,guarding:!!monster.guarding,guardRed:monster.guardRed||0,turns:monster.turns||0,warning:monster.extraInfo?monster.extraInfo():""}:null,
     party, activeId:mpCoop.activeId, recentLog, busy:!!busy || !!mpCoop.resolving,
-    caption:$("caption").textContent || "", area:Number.isFinite(areaIdx)?areaIdx:0, screen:screenName,
-    rewardTitle:$("reward-title").textContent || "전설 장비 선택", rewardSub:$("reward-sub").textContent || "",
+    caption:document.getElementById("caption")?.textContent || "", area:Number.isFinite(areaIdx)?areaIdx:0, screen:screenName,
+    rewardTitle:document.getElementById("reward-title")?.textContent || "전설 장비 선택", rewardSub:document.getElementById("reward-sub")?.textContent || "",
     lastAction:mpCoop.lastAction,
     sharedGold:typeof gold==="number"?gold:0, partyGold:mpCoop.partyGold||0
   };
@@ -3161,12 +3170,13 @@ document.addEventListener("keydown", (e) => {
 function initHmrMultiplayer(){
  "use strict";
  const $ = id => document.getElementById(id);
+ const putText = (id, value) => { const el = $(id); if (el) el.textContent = value == null ? "" : String(value); return el; };
  const panel=$("hmr-mp-panel"), entry=$("hmr-mp-entry"), roomBox=$("hmr-mp-room");
  if(!panel||!entry) return;
  let peer=null, hostConn=null, isHost=false, roomCode="", ready=false, members=new Map(), conns=new Set();
  let myId="p-"+Math.random().toString(36).slice(2,8), started=false, pendingAction=false, latestState=null;
  let peerLoadPromise=null, peerOpenTimer=null, dataOpenTimer=null, seenRemoteActionSeq=0;
- const setStatus=t=>{$("hmr-mp-status").textContent=t;};
+ const setStatus=t=>{putText("hmr-mp-status",t);};
  const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
  const clearConnectTimers=()=>{if(peerOpenTimer){clearTimeout(peerOpenTimer);peerOpenTimer=null;}if(dataOpenTimer){clearTimeout(dataOpenTimer);dataOpenTimer=null;}};
  function errorText(err,role){
@@ -3203,7 +3213,8 @@ function initHmrMultiplayer(){
  });
  const selfId=()=>isHost?myId:(peer?.id||"");
  const addChat=(name,msg)=>{
-   const box=$("hmr-mp-chatlog"),line=document.createElement("div");
+   const box=$("hmr-mp-chatlog"); if(!box) return;
+   const line=document.createElement("div");
    line.textContent=name+": "+msg;box.appendChild(line);box.scrollTop=box.scrollHeight;
  };
  function sendHost(data){
@@ -3224,10 +3235,10 @@ function initHmrMultiplayer(){
    return true;
  };
  function renderMembers(){
-   const ul=$("hmr-mp-members");ul.replaceChildren();
+   const ul=$("hmr-mp-members"); if(!ul) return; ul.replaceChildren();
    const jobNames={warrior:"전사",wizard:"마법사",healer:"힐러",darkwizard:"흑마법사",gunner:"총잡이",archmage:"대마법사",yeon:"이연",hero:"영웅"};
  [...members.values()].forEach(m=>{const li=document.createElement("li");li.textContent=(m.name||m.id)+" · "+(jobNames[m.job]||m.job||"직업 미선택")+(m.ready?" · 준비 완료":" · 준비 중")+(m.host?" · 방장":"");ul.appendChild(li);});
-   $("hmr-mp-start").disabled=!(isHost&&members.size>=2&&[...members.values()].every(m=>m.ready));
+   const startButton=$("hmr-mp-start"); if(startButton) startButton.disabled=!(isHost&&members.size>=2&&[...members.values()].every(m=>m.ready));
  }
  function broadcastRoster(){
    const roster=[...members.values()];
@@ -3242,9 +3253,9 @@ function initHmrMultiplayer(){
    $("a-special").disabled=lock || !me?.canSpecial;
    $("a-ult").disabled=lock || !me?.canUltimate;
    $("a-potion").disabled=lock || (Number(me?.potions)||0)<=0;
-   if(me?.skills?.special) $("a-special-name").textContent=me.skills.special;
-   if(me?.skills?.ult) $("a-ult-name").textContent=me.skills.ult;
-   if(me) $("a-potion-sub").textContent=`포션 ${me.potions}개`;
+   if(me?.skills?.special) putText("a-special-name",me.skills.special);
+   if(me?.skills?.ult) putText("a-ult-name",me.skills.ult);
+   if(me) putText("a-potion-sub",`포션 ${me.potions}개`);
  }
  function playRemoteAction(action){
    if(!action || !Number.isFinite(Number(action.seq)) || Number(action.seq)<=seenRemoteActionSeq) return;
@@ -3266,24 +3277,26 @@ function initHmrMultiplayer(){
    const self=$("hmr-mp-self-status"), hint=$("hmr-mp-hint");
    const buttons=[...document.querySelectorAll("#hmr-mp-battle [data-hmr-action]")];
    if(!shown||!me){
-     self.textContent="내 캐릭터 정보를 기다리는 중입니다. 방장이 게임을 시작하면 상태가 표시됩니다.";
-     hint.textContent="게임이 시작된 뒤 행동 버튼이 활성화됩니다.";
+     if(self) self.textContent="내 캐릭터 정보를 기다리는 중입니다. 방장이 게임을 시작하면 상태가 표시됩니다.";
+     if(hint) hint.textContent="게임이 시작된 뒤 행동 버튼이 활성화됩니다.";
      buttons.forEach(b=>b.disabled=true);return;
    }
    const res=me.resource?`${me.resource.label} ${me.resource.value}/${me.resource.max}`:"자원 정보 없음";
-   self.textContent=`내 캐릭터: ${me.name} · ${me.job}\nHP ${me.hp}/${me.maxHp} · ${res}\n공격 ${me.atk} · 방어 ${me.def} · 포션 ${me.potions}개 · Lv.${me.level}\n${me.alive?"전투 가능":"전투 불능 — 다른 파티원의 행동을 기다려 주세요."}`;
+   if(self) self.textContent=`내 캐릭터: ${me.name} · ${me.job}\nHP ${me.hp}/${me.maxHp} · ${res}\n공격 ${me.atk} · 방어 ${me.def} · 포션 ${me.potions}개 · Lv.${me.level}\n${me.alive?"전투 가능":"전투 불능 — 다른 파티원의 행동을 기다려 주세요."}`;
    const lock=!!shown.busy||pendingAction||!shown.monster?.alive||!me.alive||!started;
    const labels={attack:me.skills?.attack||"기본 공격",special:me.skills?.special||"특수 스킬",ult:me.skills?.ult||"궁극기",potion:`포션 (${me.potions}개)`};
    buttons.forEach(b=>{
      const kind=b.getAttribute("data-hmr-action");
-     b.textContent=labels[kind]||b.textContent;
+     if(labels[kind]) b.textContent=labels[kind];
      b.disabled=lock||(kind==="special"&&!me.canSpecial)||(kind==="ult"&&!me.canUltimate)||(kind==="potion"&&me.potions<=0);
    });
-   if(pendingAction) hint.textContent="행동을 전달했습니다. 방장의 전투 처리가 끝나면 다음 행동을 선택할 수 있습니다.";
-   else if(shown.busy) hint.textContent="전투가 진행 중입니다. 적의 행동이 끝날 때까지 잠시 기다려 주세요.";
-   else if(!shown.monster?.alive) hint.textContent="전투가 끝났습니다. 방장이 다음 전투를 시작하거나 보상을 선택합니다.";
-   else if(!me.alive) hint.textContent="현재 캐릭터가 전투 불능입니다. 살아 있는 파티원이 전투를 이어갑니다.";
-   else hint.textContent="행동을 선택하면 내 캐릭터가 행동하고, 보스가 반격합니다.";
+   if(hint){
+     if(pendingAction) hint.textContent="행동을 전달했습니다. 방장의 전투 처리가 끝나면 다음 행동을 선택할 수 있습니다.";
+     else if(shown.busy) hint.textContent="전투가 진행 중입니다. 적의 행동이 끝날 때까지 잠시 기다려 주세요.";
+     else if(!shown.monster?.alive) hint.textContent="전투가 끝났습니다. 방장이 다음 전투를 시작하거나 보상을 선택합니다.";
+     else if(!me.alive) hint.textContent="현재 캐릭터가 전투 불능입니다. 살아 있는 파티원이 전투를 이어갑니다.";
+     else hint.textContent="행동을 선택하면 내 캐릭터가 행동하고, 보스가 반격합니다.";
+   }
    syncGuestMainControls(shown);
  }
  function initGuestBattleView(state){
@@ -3298,6 +3311,7 @@ function initHmrMultiplayer(){
      potions=7;turn=1;defeated=0;mode="story";townStory=false;gold=0;
      buildTrack();buildPlateP();F.p.flash.innerHTML=ART[player.key]();
    }
+   if(!PL?.p?.name) buildPlateP();
    if(state&&state.monster){
      const m=state.monster;
      if(!monster||monster.name!==m.name||monster.sprite!==m.sprite){
@@ -3329,7 +3343,7 @@ function initHmrMultiplayer(){
      busy=!!state.busy;
      if($("bg") && !$("bg").innerHTML.trim()) areaIdx=-1;
      applyArea(Number.isFinite(state.area)?state.area:null);
-     $("caption").textContent=state.caption||"";
+     putText("caption",state.caption||"");
      gold=Number(state.sharedGold)||0;
      turn=state.stage||1;defeated=state.defeated||0;
    } else { busy=true; }
@@ -3338,32 +3352,33 @@ function initHmrMultiplayer(){
    renderHud();updatePlates();
    if(state?.monster && PL?.m?.warn) PL.m.warn.textContent=state.monster.warning||"";
    mpRenderActivePlate(state);
-   if(state?.recentLog){$("log").replaceChildren();state.recentLog.forEach(t=>{const line=document.createElement("p");line.textContent=t;$("log").appendChild(line);});}
+   if(state?.recentLog){const logBox=$("log");if(logBox){logBox.replaceChildren();state.recentLog.forEach(t=>{const line=document.createElement("p");line.textContent=t;logBox.appendChild(line);});}}
    const scene=state?.screen||"battle";
    if(scene==="reward"){
-     $("reward-title").textContent=state.rewardTitle||"전설 장비 선택";
-     $("reward-sub").textContent=state.rewardSub||"방장이 보상을 선택하면 파티원 모두에게 적용됩니다.";
-     $("reward-picks").querySelectorAll("button").forEach(b=>b.disabled=true);
+     putText("reward-title",state.rewardTitle||"전설 장비 선택");
+     putText("reward-sub",state.rewardSub||"방장이 보상을 선택하면 파티원 모두에게 적용됩니다.");
+     const rewardPicks=$("reward-picks"); if(rewardPicks) rewardPicks.querySelectorAll("button").forEach(b=>b.disabled=true);
      setHiddenSafe("actions",true);setHiddenSafe("next-wrap",true);
      show("reward");
    }else if(scene==="result"){
      setHiddenSafe("actions",true);setHiddenSafe("next-wrap",true);
      const partyRows=(state?.party||[]).map(p=>`<dt>${String(p.name||"모험가")}</dt><dd>${String(p.job||"모험가")} · HP ${Number(p.hp)||0}/${Number(p.maxHp)||0} · 공격 ${Number(p.atk)||0} / 방어 ${Number(p.def)||0}</dd>`).join("");
-     $("result-bg").innerHTML=bgHTML(THEMES[0],5);
-     $("result-art").className="result-art win";
+     const resultBg=$("result-bg"), resultArt=$("result-art");
+     if(resultBg) resultBg.innerHTML=bgHTML(THEMES[0],5);
+     if(resultArt) resultArt.className="result-art win";
      const active=(state?.party||[]).find(p=>p.id===state?.activeId)||(state?.party||[])[0];
-     $("result-sprite").innerHTML=ART[active?.jobKey||"warrior"]();
-     $("result-title").className="result-title win";
-     $("result-title").textContent="협동 전투 완료! 파티가 함께 승리했습니다.";
-     $("result-stats").innerHTML=partyRows;
+     const resultSprite=$("result-sprite"), resultTitle=$("result-title"), resultStats=$("result-stats");
+     if(resultSprite) resultSprite.innerHTML=ART[active?.jobKey||"warrior"]();
+     if(resultTitle){resultTitle.className="result-title win";resultTitle.textContent="협동 전투 완료! 파티가 함께 승리했습니다.";}
+     if(resultStats) resultStats.innerHTML=partyRows;
      setHiddenSafe("btn-hub",true);show("result");
    }else{
      if(state?.monster && !state.monster.alive){
        setHiddenSafe("actions",true);setHiddenSafe("next-wrap",false);
-       $("btn-next").disabled=true;$("btn-next").textContent="방장이 다음 전투를 시작합니다";
+       const nextButton=$("btn-next"); if(nextButton){nextButton.disabled=true;nextButton.textContent="방장이 다음 전투를 시작합니다";}
      }else{
        setHiddenSafe("actions",false);setHiddenSafe("next-wrap",true);
-       $("btn-next").disabled=false;$("btn-next").textContent="다음 전투 ▶";
+       const nextButton=$("btn-next"); if(nextButton){nextButton.disabled=false;nextButton.textContent="다음 전투 ▶";}
      }
      show("battle");
    }
@@ -3372,7 +3387,7 @@ function initHmrMultiplayer(){
  function showBattle(state){
    setHiddenSafe("hmr-mp-battle",false);
    setHiddenSafe("hmr-mp-ready",true);setHiddenSafe("hmr-mp-start",true);
-   $("hmr-mp-battle-state").textContent=state?mpStateText(state):"방장이 협동 전투를 시작하고 있습니다.";
+   putText("hmr-mp-battle-state",state?mpStateText(state):"방장이 협동 전투를 시작하고 있습니다.");
    if(state) pendingAction=false;
    if(!isHost)initGuestBattleView(state||latestState);
    else show("battle");
@@ -3395,7 +3410,7 @@ function initHmrMultiplayer(){
  function enterRoom(){
    setHiddenSafe(roomBox,false);panel.classList.add("open");
    setHiddenSafe("hmr-mp-ready",false);setHiddenSafe("hmr-mp-start",false);
-   $("hmr-mp-ready").textContent="준비 완료";$("hmr-mp-chatlog").replaceChildren();
+   putText("hmr-mp-ready","준비 완료");const chatLog=$("hmr-mp-chatlog");if(chatLog)chatLog.replaceChildren();
  }
  function buildHostParty(){
    mpCoop.party.clear();
@@ -3465,7 +3480,7 @@ function initHmrMultiplayer(){
      started=true;mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;showBattle(null);setControls();syncGuestMainControls(null);
    }else if(data.type==="coop-state"){
      started=true;mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;
-     $("hmr-mp-battle-state").textContent=mpStateText(data);pendingAction=false;showBattle(data);
+     putText("hmr-mp-battle-state",mpStateText(data));pendingAction=false;showBattle(data);
    }
  }
  entry.addEventListener("click",()=>{panel.classList.add("open");if(isHost)mpRenderHostPanel(mpCoop.snapshot);else updateBattlePanel(latestState);});
@@ -3489,7 +3504,7 @@ function initHmrMultiplayer(){
    peer.on("open",()=>{
      clearConnectTimers();
      roomCode=peer.id;myId=peer.id;members.set(myId,{id:myId,name:me.name,job:me.job,gear:me.gear,ready:false,host:true});
-     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 표시된 전체 방 코드를 다른 브라우저에 입력해 주세요.");renderMembers();
+     putText("hmr-mp-code",roomCode);enterRoom();setStatus("방이 만들어졌습니다. 표시된 전체 방 코드를 다른 브라우저에 입력해 주세요.");renderMembers();
    });
    peer.on("connection",conn=>{
      conns.add(conn);
@@ -3546,7 +3561,7 @@ function initHmrMultiplayer(){
    });
  });
  $("hmr-mp-ready").addEventListener("click",()=>{
-   ready=!ready;$("hmr-mp-ready").textContent=ready?"준비 취소":"준비 완료";
+   ready=!ready;putText("hmr-mp-ready",ready?"준비 취소":"준비 완료");
    const me=selected();
    if(isHost){const m=members.get(myId);if(m){Object.assign(m,me,{ready});broadcastRoster();}}
    else sendHost({type:"ready",ready,...me});
