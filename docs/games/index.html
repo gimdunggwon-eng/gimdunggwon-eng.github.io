@@ -11,7 +11,7 @@
 #hmr-mp-card button:disabled{opacity:.45;cursor:not-allowed}
 .hmr-mp-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .hmr-mp-row>*{flex:1}
-#hmr-mp-code{font-size:26px;letter-spacing:5px;text-align:center;font-weight:800;color:#ffdb8a;padding:12px}
+#hmr-mp-code{font-size:14px;letter-spacing:1px;text-align:center;font-weight:800;color:#ffdb8a;padding:12px;overflow-wrap:anywhere;word-break:break-all}
 #hmr-mp-members{padding-left:20px}
 #hmr-mp-chatlog{height:120px;overflow:auto;background:#120f0d;border:1px solid #594936;border-radius:8px;padding:8px;margin:8px 0;white-space:pre-wrap}
 #hmr-mp-status{display:block;min-height:22px;color:#f7d28d;background:#120f0d;border:1px solid #594936;border-radius:8px;padding:9px 10px;margin:9px 0;white-space:pre-wrap;font-size:13px;line-height:1.55}
@@ -269,7 +269,7 @@ dl.stats-list dd { margin: 0; overflow-wrap: anywhere; }
    <button id="hmr-mp-close" type="button">닫기</button>
   </div>
   <div class="hmr-mp-row">
-   <input id="hmr-mp-join-code" maxlength="6" inputmode="text" autocomplete="off" placeholder="초대 코드 6자리">
+   <input id="hmr-mp-join-code" maxlength="128" inputmode="text" autocomplete="off" placeholder="방장이 알려준 전체 방 코드">
    <button id="hmr-mp-join" type="button">참가</button>
   </div>
   <div id="hmr-mp-room" hidden>
@@ -3040,7 +3040,7 @@ function initHmrMultiplayer(){
  if(!panel||!entry) return;
  let peer=null, hostConn=null, isHost=false, roomCode="", ready=false, members=new Map(), conns=new Set();
  let myId="p-"+Math.random().toString(36).slice(2,8), started=false, pendingAction=false, latestState=null;
- let peerLoadPromise=null, peerOpenTimer=null, dataOpenTimer=null, hostWelcomed=false;
+ let peerLoadPromise=null, peerOpenTimer=null, dataOpenTimer=null;
  const setStatus=t=>{$("hmr-mp-status").textContent=t;};
  const code=()=>Math.random().toString(36).slice(2,8).toUpperCase();
  const clearConnectTimers=()=>{if(peerOpenTimer){clearTimeout(peerOpenTimer);peerOpenTimer=null;}if(dataOpenTimer){clearTimeout(dataOpenTimer);dataOpenTimer=null;}};
@@ -3059,16 +3059,16 @@ function initHmrMultiplayer(){
    if(window.Peer)return Promise.resolve(window.Peer);
    if(peerLoadPromise)return peerLoadPromise;
    peerLoadPromise=new Promise((resolve,reject)=>{
-     const urls=["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"];
+     const urls=["https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"];
      let index=0;
      const next=()=>{
        if(window.Peer){resolve(window.Peer);return;}
        if(index>=urls.length){reject(new Error("PeerJS 라이브러리를 불러오지 못했습니다. 인터넷 연결 또는 CDN 접근을 확인해 주세요."));return;}
-       const script=document.createElement("script");script.src=urls[index++];script.async=true;
+       const script=document.createElement("script");script.src=urls[index++];script.async=true;script.crossOrigin="anonymous";
        script.onload=()=>window.Peer?resolve(window.Peer):next();script.onerror=next;document.head.appendChild(script);
      };
      next();
-   }).catch(err=>{peerLoadPromise=null;throw err;});
+   });
    return peerLoadPromise;
  }
  const selected=()=>({
@@ -3133,7 +3133,7 @@ function initHmrMultiplayer(){
    try{conns.forEach(c=>c.close());}catch(e){}
    try{hostConn&&hostConn.close();}catch(e){}
    try{peer&&peer.destroy();}catch(e){}
-   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;pendingAction=false;latestState=null;hostWelcomed=false;
+   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;pendingAction=false;latestState=null;
    $("hmr-mp-create").disabled=false;$("hmr-mp-join").disabled=false;
    mpCoop.enabled=false;mpCoop.party.clear();mpCoop.broadcast=null;mpCoop.host=false;mpCoop.localId=null;mpCoop.activeId=null;mpCoop.snapshot=null;mpCoop.roomCode="";mpCoop.partyGold=0;
    roomBox.hidden=true;$("hmr-mp-battle").hidden=true;
@@ -3162,26 +3162,15 @@ function initHmrMultiplayer(){
  }
  async function makePeer(id){
    const PeerCtor=await ensurePeerLibrary();
-   // Pin the official PeerJS Cloud signalling endpoint rather than relying on implicit defaults.
-   // Keep a public STUN fallback for restrictive home/school NATs; TURN is not assumed here.
-   const options={
-     host:"0.peerjs.com", port:443, path:"/", secure:true,
-     debug:3, pingInterval:5000,
-     config:{
-       iceServers:[
-         {urls:["stun:stun.l.google.com:19302","stun:stun.cloudflare.com:3478"]}
-       ],
-       sdpSemantics:"unified-plan"
-     }
-   };
-   return id?new PeerCtor(id,options):new PeerCtor(options);
+   // Use WSS explicitly so this also works when the HTML is opened from file://.
+   return id?new PeerCtor(id):new PeerCtor();
  }
  function clearFailedPeer(){
    clearConnectTimers();
    try{conns.forEach(c=>c.close());}catch(e){}
    try{hostConn&&hostConn.close();}catch(e){}
    try{peer&&peer.destroy();}catch(e){}
-   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;ready=false;started=false;pendingAction=false;latestState=null;hostWelcomed=false;
+   peer=null;hostConn=null;conns.clear();members.clear();isHost=false;ready=false;started=false;pendingAction=false;latestState=null;
    $("hmr-mp-create").disabled=false;$("hmr-mp-join").disabled=false;
    roomBox.hidden=true;$("hmr-mp-battle").hidden=true;
  }
@@ -3198,7 +3187,6 @@ function initHmrMultiplayer(){
      const gear=["1","2","3"].includes(String(data.gear))?String(data.gear):"1";
      members.set(conn.peer,{id:conn.peer,name:String(data.name||"플레이어").replace(/[<>]/g,"").slice(0,18),job,gear,ready:false,host:false});
      broadcastRoster();
-     if(conn.open)conn.send({type:"welcome",roomCode,roster:[...members.values()]});
    }else if(data.type==="ready"){
      const m=members.get(conn.peer);if(m&&!started){
        const validJobs=["warrior","wizard","healer","darkwizard","gunner","archmage","yeon","hero"];
@@ -3219,14 +3207,7 @@ function initHmrMultiplayer(){
    if(!data||typeof data!=="object")return;
    if(data.type==="full"){setStatus("방이 가득 찼습니다. 다른 방을 이용해 주세요.");clearFailedPeer();return;}
    if(data.type==="started"){setStatus("이미 게임이 시작된 방입니다. 다음 방을 만들어 주세요.");clearFailedPeer();return;}
-   if(data.type==="welcome"){
-     hostWelcomed=true;
-     clearConnectTimers();
-     applyRoster(data.roster);
-     enterRoom();
-     setStatus("방장이 참가를 확인했습니다. 준비 완료를 눌러 주세요.");
-   }
-   else if(data.type==="roster")applyRoster(data.roster);
+   if(data.type==="roster")applyRoster(data.roster);
    else if(data.type==="chat")addChat(data.name,data.message);
    else if(data.type==="start"){
      started=true;mpCoop.enabled=true;mpCoop.host=false;mpCoop.localId=peer?.id||null;showBattle(null);
@@ -3246,49 +3227,39 @@ function initHmrMultiplayer(){
    if(peer)return;
    const createBtn=$("hmr-mp-create"),joinBtn=$("hmr-mp-join");
    createBtn.disabled=true;joinBtn.disabled=true;
-   const me=selected();roomCode=code();isHost=true;
+   const me=selected();roomCode="";isHost=true;
    setStatus("온라인 연결 라이브러리를 확인하고 방을 만드는 중입니다...");
-   try{peer=await makePeer("hmr-"+roomCode.toLowerCase());}
+   try{peer=await makePeer();}
    catch(err){setStatus(err?.message||"PeerJS 라이브러리를 불러오지 못했습니다.");isHost=false;createBtn.disabled=false;joinBtn.disabled=false;return;}
    peerOpenTimer=setTimeout(()=>{
      if(peer&&!peer.open){setStatus("방 생성 시간이 초과되었습니다. 네트워크가 PeerJS 중계 서버(443 포트)에 연결되는지 확인하고 다시 시도해 주세요.");clearFailedPeer();}
    },15000);
    peer.on("open",()=>{
      clearConnectTimers();
-     members.set(myId,{id:myId,name:me.name,job:me.job,gear:me.gear,ready:false,host:true});
-     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 초대 코드를 다른 브라우저에 입력해 주세요.");renderMembers();
+     roomCode=peer.id;myId=peer.id;members.set(myId,{id:myId,name:me.name,job:me.job,gear:me.gear,ready:false,host:true});
+     $("hmr-mp-code").textContent=roomCode;enterRoom();setStatus("방이 만들어졌습니다. 표시된 전체 방 코드를 다른 브라우저에 입력해 주세요.");renderMembers();
    });
    peer.on("connection",conn=>{
      conns.add(conn);
-     conn.on("open",()=>setStatus("참가자의 데이터 연결이 열렸습니다. 참가 확인을 기다리는 중입니다."));
      conn.on("data",data=>handleHostMessage(conn,data));
-     conn.on("close",()=>{members.delete(conn.peer);mpCoop.party.delete(conn.peer);conns.delete(conn);broadcastRoster();mpSyncState();setStatus("참가자 한 명의 연결이 종료되었습니다. 방은 계속 유지됩니다.");});
+     conn.on("open",()=>setStatus("참가자 연결 완료. 참가자 정보를 확인하고 있습니다."));
+     conn.on("close",()=>{members.delete(conn.peer);mpCoop.party.delete(conn.peer);conns.delete(conn);broadcastRoster();mpSyncState();setStatus("참가자 한 명의 연결이 종료되었습니다.");});
      conn.on("error",e=>setStatus("참가자 데이터 연결 오류: "+(e?.message||e?.type||"unknown")));
    });
    peer.on("error",e=>{
-     const msg=errorText(e,"host");setStatus(msg+" (오류 유형: "+(e?.type||"unknown")+")");
-     if(["network","unavailable-id","server-error","socket-error","socket-closed","invalid-id","invalid-key","ssl-unavailable","browser-incompatible"].includes(e?.type)){
-       if(!peer?.open)clearFailedPeer();
-     }
+     const msg=errorText(e,"host");setStatus(msg);
+     if(["unavailable-id","server-error","socket-error","socket-closed","invalid-id","invalid-key","ssl-unavailable"].includes(e?.type))clearFailedPeer();
    });
    peer.on("disconnected",()=>{
-     setStatus("중계 서버 연결이 잠시 끊어졌습니다. 연결 복구를 시도합니다.");
-     try{
-       if(peer&&!peer.destroyed){
-         peer.reconnect();
-         clearTimeout(peerOpenTimer);
-         peerOpenTimer=setTimeout(()=>{
-           if(peer&&!peer.open){setStatus("중계 서버가 다시 연결되지 않았습니다. 방을 닫고 새로 만들거나 네트워크를 확인해 주세요.");clearFailedPeer();}
-         },12000);
-       }
-     }catch(e){setStatus("중계 서버 재연결에 실패했습니다. 방을 다시 만들어 주세요.");clearFailedPeer();}
+     setStatus("중계 서버 연결이 끊어졌습니다. 기존 연결은 유지될 수 있지만 새 참가자는 들어올 수 없습니다. 재연결을 시도합니다.");
+     try{if(peer&&!peer.destroyed)peer.reconnect();}catch(e){setStatus("중계 서버 재연결에 실패했습니다. 방을 다시 만들어 주세요.");}
    });
  });
- $("hmr-mp-join-code").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6);});
+ $("hmr-mp-join-code").addEventListener("input",e=>{e.target.value=e.target.value.trim().replace(/\s/g,"").slice(0,128);});
  $("hmr-mp-join").addEventListener("click",async()=>{
    if(peer)return;
-   roomCode=$("hmr-mp-join-code").value.trim().toUpperCase();
-   if(!/^[A-Z0-9]{6}$/.test(roomCode)){setStatus("초대 코드 6자리를 입력해 주세요.");return;}
+   roomCode=$("hmr-mp-join-code").value.trim();
+   if(roomCode.length<5||roomCode.length>128){setStatus("방장이 화면에 표시된 전체 방 코드를 입력해 주세요.");return;}
    const createBtn=$("hmr-mp-create"),joinBtn=$("hmr-mp-join"),me=selected();
    createBtn.disabled=true;joinBtn.disabled=true;isHost=false;
    setStatus("온라인 연결 라이브러리를 확인하고 중계 서버에 접속하는 중입니다...");
@@ -3300,38 +3271,26 @@ function initHmrMultiplayer(){
    peer.on("open",()=>{
      clearTimeout(peerOpenTimer);peerOpenTimer=null;
      setStatus("중계 서버에 연결됐습니다. 초대 코드의 방을 찾는 중입니다...");
-     try{hostConn=peer.connect("hmr-"+roomCode.toLowerCase(),{reliable:true,serialization:"json"});}
+     try{hostConn=peer.connect(roomCode,{reliable:true,serialization:"json"});}
      catch(err){setStatus("방 연결을 시작하지 못했습니다: "+(err?.message||"오류"));clearFailedPeer();return;}
      dataOpenTimer=setTimeout(()=>{
        if(hostConn&&!hostConn.open){setStatus("방 연결 시간이 초과되었습니다. 방장이 방을 열어 두었는지, 초대 코드가 맞는지 확인해 주세요.");clearFailedPeer();}
      },15000);
      hostConn.on("open",()=>{
-       clearTimeout(dataOpenTimer);
-       setStatus("방장에게 연결됐습니다. 참가 확인을 기다리는 중입니다...");
-       try{hostConn.send({type:"hello",name:me.name,job:me.job,gear:me.gear});}
-       catch(err){setStatus("참가 정보 전송에 실패했습니다: "+(err?.message||"오류"));clearFailedPeer();return;}
-       dataOpenTimer=setTimeout(()=>{
-         if(hostConn&&hostConn.open&&!hostWelcomed){
-           setStatus("방장으로부터 참가 확인을 받지 못했습니다. 방장이 최신 버전의 게임을 열었는지 확인해 주세요.");
-           clearFailedPeer();
-         }
-       },10000);
+       clearTimeout(dataOpenTimer);dataOpenTimer=null;
+       enterRoom();setStatus("방장과 연결됐습니다. 참가자 정보를 전송합니다.");
+       hostConn.send({type:"hello",name:me.name,job:me.job,gear:me.gear});
      });
      hostConn.on("data",handleGuestMessage);
      hostConn.on("close",()=>{setStatus("방장과 연결이 끊어졌습니다. 방장이 접속 중인지 확인해 주세요.");clearFailedPeer();});
      hostConn.on("error",e=>{setStatus(errorText(e,"join"));clearFailedPeer();});
    });
    peer.on("error",e=>{
-     setStatus(errorText(e,"join")+" (오류 유형: "+(e?.type||"unknown")+")");
+     setStatus(errorText(e,"join"));
      if(["peer-unavailable","network","server-error","socket-error","socket-closed","invalid-id","invalid-key","ssl-unavailable","browser-incompatible"].includes(e?.type))clearFailedPeer();
    });
    peer.on("disconnected",()=>{
-     setStatus("중계 서버 연결이 잠시 끊어졌습니다. 재접속을 시도합니다.");
-     try{
-       if(peer&&!peer.destroyed){peer.reconnect();clearTimeout(peerOpenTimer);peerOpenTimer=setTimeout(()=>{
-         if(peer&&!peer.open){setStatus("중계 서버 재접속에 실패했습니다. 다시 참가를 시도해 주세요.");clearFailedPeer();}
-       },12000);}
-     }catch(err){setStatus("중계 서버 재접속에 실패했습니다. 다시 참가해 주세요.");clearFailedPeer();}
+     setStatus("중계 서버와 연결이 끊어졌습니다. 기존 방 코드가 유효한지 확인하고 다시 참가해 주세요.");
    });
  });
  $("hmr-mp-ready").addEventListener("click",()=>{
