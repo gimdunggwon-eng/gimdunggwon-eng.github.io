@@ -21,6 +21,16 @@
 #hmr-mp-battle .hmr-mp-row button:disabled{opacity:.38;cursor:not-allowed}
 #hmr-mp-copy{display:block;width:100%;margin:4px 0 10px}
 .hmr-mp-note{font-size:12px;color:#c8b99f;margin:5px 0}
+/* 협동 전투: 방에 있는 실제 파티원 수만큼 전투 무대에 캐릭터를 배치 */
+#stage-in.hmr-mp-stage #f-p{left:var(--hmr-party-left,2%);width:var(--hmr-party-width,11%);bottom:13%;}
+.hmr-party-clone{position:absolute;z-index:3;left:var(--hmr-party-left,2%);bottom:13%;width:var(--hmr-party-width,11%);}
+.hmr-party-clone .mover,.hmr-party-clone .flasher{will-change:transform}
+.hmr-party-label{position:absolute;left:-28%;right:-28%;bottom:-23px;z-index:5;padding:2px 3px;border-radius:5px;background:rgba(8,7,14,.78);color:#fff;font:700 10px/1.2 system-ui,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;pointer-events:none}
+.hmr-party-hp{position:absolute;left:-8%;right:-8%;bottom:-30px;height:4px;border-radius:5px;background:#141018;border:1px solid #ffffff40;overflow:hidden;z-index:5;pointer-events:none}
+.hmr-party-hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7bdca3,#3da872);transition:width .2s ease}
+.hmr-party-hp.low i{background:linear-gradient(90deg,#ff8070,#d23a2a)}
+.hmr-party-dead{opacity:.42;filter:grayscale(.8)}
+@media(max-width:560px){.hmr-party-label{font-size:8px;bottom:-20px}.hmr-party-hp{bottom:-26px;height:3px}}
 </style>
 
 </head><body>
@@ -2717,6 +2727,74 @@ async function reviveFx() {
   setControls(); await wait(800);
 }
 let mpCoop = { enabled:false, host:false, party:new Map(), localId:null, activeId:null, resolving:false, broadcast:null, roomCode:"", snapshot:null };
+const mpPartyVisuals = new Map();
+function mpRenderPartyVisuals(party, activeId) {
+  const stageNode = document.getElementById("stage-in"), mainNode = F.p.el;
+  if (!stageNode || !mainNode) return;
+  const roster = (Array.isArray(party) ? party : []).filter(m => m && m.id);
+  const validIds = new Set(roster.map(m => String(m.id)));
+  for (const [id, node] of mpPartyVisuals) {
+    if (!validIds.has(id) || id === String(activeId || "")) { node.remove(); mpPartyVisuals.delete(id); }
+  }
+  if (!roster.length) {
+    stageNode.classList.remove("hmr-mp-stage");
+    mainNode.style.removeProperty("--hmr-party-left"); mainNode.style.removeProperty("--hmr-party-width");
+    mainNode.style.removeProperty("left"); mainNode.style.removeProperty("width");
+    mainNode.querySelectorAll(":scope > .hmr-party-label, :scope > .hmr-party-hp").forEach(n => n.remove());
+    delete mainNode.dataset.hmrPartyId; delete mainNode.dataset.hmrJobKey;
+    mainNode.classList.remove("hmr-party-dead");
+    if (player && F.p.flash) { F.p.flash.innerHTML = ART[player.key](); F.p.flash.classList.toggle("drawn", player.key === "yeon"); }
+    return;
+  }
+  stageNode.classList.add("hmr-mp-stage");
+  const active = roster.find(m => String(m.id) === String(activeId)) || roster[0];
+  const activeKey = String(active.jobKey || active.key || (active.id === mpCoop.localId && player?.key) || "warrior");
+  const total = roster.length;
+  const width = total <= 2 ? 15 : total === 3 ? 12 : 10.5;
+  const step = total <= 2 ? 18 : total === 3 ? 14.5 : 12.5;
+  const leftAt = index => 2 + index * step;
+  const setNodePosition = (node, index) => {
+    node.style.setProperty("--hmr-party-left", leftAt(index) + "%");
+    node.style.setProperty("--hmr-party-width", width + "%");
+    node.style.left = leftAt(index) + "%"; node.style.width = width + "%"; node.style.bottom = "13%";
+  };
+  const decorate = node => {
+    let label = node.querySelector(":scope > .hmr-party-label");
+    if (!label) { label = document.createElement("span"); label.className = "hmr-party-label"; node.appendChild(label); }
+    let hpbar = node.querySelector(":scope > .hmr-party-hp");
+    if (!hpbar) { hpbar = document.createElement("span"); hpbar.className = "hmr-party-hp"; hpbar.innerHTML = "<i></i>"; node.appendChild(hpbar); }
+    return {label, hpbar, fill:hpbar.querySelector("i")};
+  };
+  roster.forEach((member, index) => {
+    const id = String(member.id), isActive = id === String(active.id);
+    let node, flash;
+    if (isActive) {
+      node = mainNode; flash = F.p.flash; setNodePosition(node, index);
+      node.dataset.hmrPartyId = id;
+      if (node.dataset.hmrJobKey !== activeKey) {
+        resetFighter("p"); flash.innerHTML = (ART[activeKey] || ART.warrior)();
+        flash.classList.toggle("drawn", activeKey === "yeon"); node.dataset.hmrJobKey = activeKey;
+      }
+    } else {
+      node = mpPartyVisuals.get(id);
+      if (!node) {
+        node = document.createElement("div"); node.className = "fighter p hmr-party-clone";
+        node.innerHTML = '<div class="mover"><div class="flasher"></div></div>';
+        stageNode.appendChild(node); mpPartyVisuals.set(id, node);
+      }
+      setNodePosition(node, index); flash = node.querySelector(".flasher");
+      const key = String(member.jobKey || member.key || "warrior");
+      if (node.dataset.hmrJobKey !== key) { flash.innerHTML = (ART[key] || ART.warrior)(); node.dataset.hmrJobKey = key; }
+    }
+    const {label, hpbar, fill} = decorate(node);
+    const jobText = member.job || member.jobKey || "모험가";
+    label.textContent = `${member.name || "모험가"} · ${jobText}`;
+    const hp = Number(member.hp) || 0, maxHp = Math.max(1, Number(member.maxHp) || 1);
+    fill.style.width = Math.max(0, Math.min(100, hp / maxHp * 100)) + "%";
+    hpbar.classList.toggle("low", hp / maxHp < .3);
+    node.classList.toggle("hmr-party-dead", member.alive === false);
+  });
+}
 function mpRenderHostPanel(state) {
   if (!mpCoop.enabled || !mpCoop.host) return;
   const me = mpCoop.party.get(mpCoop.localId);
@@ -2735,7 +2813,7 @@ function mpSyncState() {
   const party = [...mpCoop.party.entries()].map(([id,m]) => {
     const ch = m.character, r = ch && ch.resource ? ch.resource() : null, n = ch && ch.names ? ch.names() : {};
     return {
-      id, name:m.name, job:ch?.kind || m.job, hp:ch?.hp ?? 0,
+      id, name:m.name, job:ch?.kind || m.job, jobKey:ch?.key || m.job || "warrior", hp:ch?.hp ?? 0,
       maxHp:ch?.maxHp ?? 0, alive:!!ch?.alive, potions:m.potions ?? 0,
       atk:ch?.atk ?? 0, def:ch?.def ?? 0, exp:ch?.exp ?? 0, level:ch?.level ?? 1,
       resource:r?{label:r.label,value:r.v,max:r.max}:null,
@@ -2752,6 +2830,7 @@ function mpSyncState() {
     sharedGold:typeof gold==="number"?gold:0, partyGold:mpCoop.partyGold||0
   };
   mpCoop.snapshot=state;
+  mpRenderPartyVisuals(state.party, state.activeId || mpCoop.localId);
   if (mpCoop.broadcast) mpCoop.broadcast(state);
   const el=document.getElementById("hmr-mp-battle-state");
   if(el) el.textContent = mpStateText(state);
@@ -3087,7 +3166,8 @@ function initHmrMultiplayer(){
  }
  function renderMembers(){
    const ul=$("hmr-mp-members");ul.replaceChildren();
-   [...members.values()].forEach(m=>{const li=document.createElement("li");li.textContent=(m.name||m.id)+" · "+(m.job||"직업 미선택")+(m.ready?" · 준비 완료":" · 준비 중")+(m.host?" · 방장":"");ul.appendChild(li);});
+   const jobNames={warrior:"전사",wizard:"마법사",healer:"힐러",darkwizard:"흑마법사",gunner:"총잡이",archmage:"대마법사",yeon:"이연",hero:"영웅"};
+ [...members.values()].forEach(m=>{const li=document.createElement("li");li.textContent=(m.name||m.id)+" · "+(jobNames[m.job]||m.job||"직업 미선택")+(m.ready?" · 준비 완료":" · 준비 중")+(m.host?" · 방장":"");ul.appendChild(li);});
    $("hmr-mp-start").disabled=!(isHost&&members.size>=2&&[...members.values()].every(m=>m.ready));
  }
  function broadcastRoster(){
@@ -3120,13 +3200,49 @@ function initHmrMultiplayer(){
    else if(!me.alive) hint.textContent="현재 캐릭터가 전투 불능입니다. 살아 있는 파티원이 전투를 이어갑니다.";
    else hint.textContent="행동을 선택하면 내 캐릭터가 행동하고, 보스가 반격합니다.";
  }
+ function initGuestBattleView(state){
+   // 참가자 브라우저에도 기존 RPG 전투 무대를 준비한다. 전투 판정은 방장이 담당한다.
+   if(!player){
+     const me=selected();
+     const classes={warrior:Warrior,wizard:Wizard,healer:Healer,darkwizard:DarkWizard,gunner:Gunner,archmage:Archmage,yeon:Yeon,hero:Hero};
+     player=new (classes[me.job]||Warrior)(me.name);
+     if(me.gear==="1")player.atk+=8;
+     else if(me.gear==="2"){player.maxHp+=30;player.hp+=30;player.def+=5;}
+     else {player.atk+=4;player.def+=3;}
+     potions=7;turn=1;defeated=0;mode="story";townStory=false;gold=0;
+     buildTrack();buildPlateP();F.p.flash.innerHTML=ART[player.key]();
+   }
+   if(state&&state.monster){
+     const m=state.monster;
+     if(!monster||monster.name!==m.name||monster.sprite!==m.sprite){
+       monster=new Monster(m.name||"몬스터",1,1,0,0,m.sprite||"slime",!!m.boss);
+       resetFighter("m");
+       F.m.el.className="fighter m"+(m.sprite==="dragon"?" dragon":m.boss?" boss":"");
+       F.m.flash.innerHTML=monsterArt(m.sprite||"slime");
+       buildPlateM();
+     }
+     monster.name=m.name||monster.name;monster.hp=m.hp;monster.maxHp=m.maxHp;monster.alive=!!m.alive;monster.boss=!!m.boss;
+     view.m={hp:m.hp,maxHp:m.maxHp,shield:0};
+     turn=state.stage||1;defeated=state.defeated||0;
+     applyArea(null);
+   }
+   const mine=(state?.party||[]).find(x=>x.id===selfId());
+   if(mine&&player){player.name=mine.name||player.name;player.hp=mine.hp;player.maxHp=mine.maxHp;player.atk=mine.atk;player.def=mine.def;player.level=mine.level||1;player.exp=mine.exp||0;}
+   if(player)view.p={hp:mine?.hp??player.hp,maxHp:mine?.maxHp??player.maxHp};
+   mpRenderPartyVisuals(state?.party||[], state?.activeId || (state?.party||[])[0]?.id);
+   renderHud();updatePlates();
+   if(state?.recentLog){$("log").replaceChildren();state.recentLog.forEach(t=>{const line=document.createElement("p");line.textContent=t;$("log").appendChild(line);});}
+   show("battle");
+ }
  function showBattle(state){
    $("hmr-mp-battle").hidden=false;
    $("hmr-mp-ready").hidden=true;$("hmr-mp-start").hidden=true;
    $("hmr-mp-battle-state").textContent=state?mpStateText(state):"방장이 협동 전투를 시작하고 있습니다.";
    if(state) pendingAction=false;
+   if(!isHost)initGuestBattleView(state||latestState);
+   else show("battle");
    updateBattlePanel(state||latestState);
-   setStatus("협동 전투에 참가했습니다. 내 캐릭터의 행동 버튼으로 전투하세요.");
+   setStatus("협동 전투에 참가했습니다. 기존 RPG 전투 화면에서 내 행동을 선택하세요.");
  }
  function closeNetwork(){
    clearConnectTimers();
@@ -3136,6 +3252,7 @@ function initHmrMultiplayer(){
    peer=null;hostConn=null;conns.clear();members.clear();isHost=false;roomCode="";ready=false;started=false;pendingAction=false;latestState=null;
    $("hmr-mp-create").disabled=false;$("hmr-mp-join").disabled=false;
    mpCoop.enabled=false;mpCoop.party.clear();mpCoop.broadcast=null;mpCoop.host=false;mpCoop.localId=null;mpCoop.activeId=null;mpCoop.snapshot=null;mpCoop.roomCode="";mpCoop.partyGold=0;
+   mpRenderPartyVisuals([], null);
    roomBox.hidden=true;$("hmr-mp-battle").hidden=true;
    $("hmr-mp-ready").hidden=false;$("hmr-mp-start").hidden=false;
    panel.classList.remove("open");
